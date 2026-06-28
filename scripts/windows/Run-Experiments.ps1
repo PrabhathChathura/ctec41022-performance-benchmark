@@ -1,7 +1,8 @@
 param(
     [ValidateSet("pilot", "official")]
     [string]$Mode = "pilot",
-    [string]$MsysRoot = "G:\msys64"
+    [string]$MsysRoot = "G:\msys64",
+    [switch]$AllowLowDisk
 )
 
 $ErrorActionPreference = "Stop"
@@ -27,8 +28,11 @@ Get-Content (Join-Path $Root "config/experiment.conf") | ForEach-Object {
 if ($Mode -eq "official" -and $Config.EXPERIMENT_STATUS -ne "official") {
     throw "Refusing official run: experiment configuration is not frozen"
 }
-if ($Mode -eq "official" -and (Get-PSDrive C).Free -lt 20GB) {
+if ($Mode -eq "official" -and (Get-PSDrive C).Free -lt 20GB -and -not $AllowLowDisk) {
     throw "Refusing official run: C: has less than 20 GiB free"
+}
+if ($Mode -eq "official" -and (Get-PSDrive C).Free -lt 20GB -and $AllowLowDisk) {
+    Write-Warning "C: has less than 20 GiB free; benchmark repository and temporary files must remain on another drive"
 }
 
 $Make = Get-Command mingw32-make -ErrorAction SilentlyContinue

@@ -18,8 +18,13 @@ fi
 if [[ "$MODE" == "official" && -d /mnt/c ]]; then
     FREE_KIB=$(df -Pk /mnt/c | awk 'NR==2 {print $4}')
     if (( FREE_KIB < 20 * 1024 * 1024 )); then
-        echo "Refusing official run: Windows C: has less than 20 GiB free" >&2
-        exit 2
+        if [[ "${ALLOW_LOW_DISK:-0}" == "1" ]]; then
+            echo "Warning: Windows C: has less than 20 GiB free; continuing because ALLOW_LOW_DISK=1" >&2
+        else
+            echo "Refusing official run: Windows C: has less than 20 GiB free" >&2
+            echo "Set ALLOW_LOW_DISK=1 only after moving benchmark temporary files to another drive." >&2
+            exit 2
+        fi
     fi
 fi
 
@@ -33,7 +38,7 @@ fi
 
 RUN_ID="${MODE}-${ENVIRONMENT}-$(date -u +%Y%m%dT%H%M%SZ)"
 RESULT_DIR="$ROOT_DIR/results/raw/$ENVIRONMENT"
-TEMP_DIR="$ROOT_DIR/tmp/$ENVIRONMENT"
+TEMP_DIR=${BENCH_TEMP_DIR:-"$ROOT_DIR/tmp/$ENVIRONMENT"}
 OUTPUT="$RESULT_DIR/$RUN_ID.csv"
 WARMUP_OUTPUT="$TEMP_DIR/$RUN_ID-warmup.csv"
 mkdir -p "$RESULT_DIR"
