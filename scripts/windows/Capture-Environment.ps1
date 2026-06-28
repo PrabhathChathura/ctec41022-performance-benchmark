@@ -1,8 +1,13 @@
 param(
-    [string]$OutputPath
+    [string]$OutputPath,
+    [string]$MsysRoot = "G:\msys64"
 )
 
 $ErrorActionPreference = "Stop"
+$UcrtBin = Join-Path $MsysRoot "ucrt64\bin"
+if (Test-Path $UcrtBin) {
+    $env:Path = "$UcrtBin;$env:Path"
+}
 $Root = (Resolve-Path (Join-Path $PSScriptRoot "../..")).ProviderPath
 if (-not $OutputPath) {
     $OutputPath = Join-Path $Root "evidence/windows/environment.txt"

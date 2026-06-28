@@ -1,9 +1,15 @@
 param(
     [ValidateSet("pilot", "official")]
-    [string]$Mode = "pilot"
+    [string]$Mode = "pilot",
+    [string]$MsysRoot = "G:\msys64"
 )
 
 $ErrorActionPreference = "Stop"
+$UcrtBin = Join-Path $MsysRoot "ucrt64\bin"
+if (-not (Test-Path $UcrtBin)) {
+    throw "MSYS2 UCRT64 tools were not found at $UcrtBin"
+}
+$env:Path = "$UcrtBin;$env:Path"
 $Root = (Resolve-Path (Join-Path $PSScriptRoot "../..")).ProviderPath
 if ($Root.StartsWith("\\wsl")) {
     throw "Native Windows experiments must run from an NTFS copy of this repository, not a WSL UNC path"
