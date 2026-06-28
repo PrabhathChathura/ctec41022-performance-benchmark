@@ -36,7 +36,7 @@ RESULT_DIR="$ROOT_DIR/results/raw/$ENVIRONMENT"
 TEMP_DIR="$ROOT_DIR/tmp/$ENVIRONMENT"
 OUTPUT="$RESULT_DIR/$RUN_ID.csv"
 WARMUP_OUTPUT="$TEMP_DIR/$RUN_ID-warmup.csv"
-mkdir -p "$RESULT_DIR" "$TEMP_DIR"
+mkdir -p "$RESULT_DIR"
 if [[ -e "$OUTPUT" ]]; then
     echo "Refusing to overwrite existing result file: $OUTPUT" >&2
     exit 2
@@ -44,6 +44,7 @@ fi
 
 cd "$ROOT_DIR"
 make clean o0 o1 o2 o3 smoke
+mkdir -p "$TEMP_DIR"
 rm -f "$WARMUP_OUTPUT"
 
 run_case() {
@@ -84,4 +85,3 @@ for optimization in O1 O2; do
 done
 
 echo "Completed $MODE session: $OUTPUT"
-

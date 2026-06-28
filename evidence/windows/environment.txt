@@ -1,6 +1,6 @@
-﻿captured_utc=2026-06-28T09:34:50Z
+﻿captured_utc=2026-06-28T09:51:38Z
 environment=windows
-source_revision=unknown
+source_revision=e2dfcecf7f79eba90500a904cc8be8a588297e52
 
 [operating_system]
 caption=Microsoft Windows 11 Pro
@@ -18,12 +18,12 @@ total_bytes=8502673408
 [storage]
 name=ST1000DM010-2DM162; media=HDD; bus=SATA; bytes=1000204886016
 name=TEAML5Lite3D120G; media=SSD; bus=SATA; bytes=120034123776
-c_used_bytes=118293712896
-c_free_bytes=806690816
+c_used_bytes=118303404032
+c_free_bytes=796999680
 
 [toolchain]
-gcc=not-installed
-g++=not-installed
+gcc=gcc.exe (Rev5, Built by MSYS2 project) 16.1.0
+g++=g++.exe (Rev5, Built by MSYS2 project) 16.1.0
 make=not-installed
-gprof=not-installed
-objdump=not-installed
+gprof=GNU gprof (GNU Binutils) 2.46.1
+objdump=GNU objdump (GNU Binutils) 2.46.1
