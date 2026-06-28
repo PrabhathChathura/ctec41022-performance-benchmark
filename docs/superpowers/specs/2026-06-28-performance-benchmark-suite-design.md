@@ -173,7 +173,7 @@ The executable will select one or six threads at runtime. CPU and memory workloa
 
 Profiling will use separate instrumented builds:
 
-- `-O2 -g -pg -fopenmp` for `gprof`;
+- `-O2 -g -pg` with OpenMP pragmas disabled for `gprof`, because `gprof` does not attribute multithreaded samples reliably;
 - `-O1 -g -fno-omit-frame-pointer` for Valgrind.
 
 The complete workload matrix uses O0 and O3. O1 and O2 are limited to a focused CPU experiment so compiler-level effects are visible without multiplying every configuration. Instrumented build timings will not be mixed with normal benchmark timings. Official cross-environment builds will not use `-march=native`, because it would weaken portability and compiler comparability.

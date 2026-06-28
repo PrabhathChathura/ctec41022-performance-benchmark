@@ -1,6 +1,7 @@
 CXX ?= g++
 REVISION := $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
-COMMON_FLAGS := -std=c++17 -Wall -Wextra -Wpedantic -fopenmp -Iinclude -DSOURCE_REVISION=\"$(REVISION)\"
+BASE_FLAGS := -std=c++17 -Wall -Wextra -Wpedantic -Iinclude -DSOURCE_REVISION=\"$(REVISION)\"
+COMMON_FLAGS := $(BASE_FLAGS) -fopenmp
 SOURCES := src/main.cpp src/cpu.cpp src/memory.cpp src/io.cpp src/mixed.cpp
 WORKLOAD_SOURCES := src/cpu.cpp src/memory.cpp src/io.cpp src/mixed.cpp
 
@@ -41,7 +42,7 @@ build/o3/benchmark: $(SOURCES) include/benchmark.hpp include/workloads.hpp
 
 build/profile/benchmark: $(SOURCES) include/benchmark.hpp include/workloads.hpp
 	@mkdir -p $(@D)
-	$(CXX) $(COMMON_FLAGS) -O2 -g -pg -DOPTIMIZATION_LABEL=\"PROFILE\" $(SOURCES) -o $@
+	$(CXX) $(BASE_FLAGS) -Wno-unknown-pragmas -O2 -g -pg -DOPTIMIZATION_LABEL=\"PROFILE\" $(SOURCES) -lgomp -o $@
 
 build/valgrind/benchmark: $(SOURCES) include/benchmark.hpp include/workloads.hpp
 	@mkdir -p $(@D)
