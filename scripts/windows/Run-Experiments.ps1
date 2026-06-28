@@ -4,7 +4,10 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Root = (Resolve-Path (Join-Path $PSScriptRoot "../..")).Path
+$Root = (Resolve-Path (Join-Path $PSScriptRoot "../..")).ProviderPath
+if ($Root.StartsWith("\\wsl")) {
+    throw "Native Windows experiments must run from an NTFS copy of this repository, not a WSL UNC path"
+}
 $Config = @{}
 Get-Content (Join-Path $Root "config/experiment.conf") | ForEach-Object {
     $Line = $_.Trim()
@@ -91,4 +94,3 @@ try {
 } finally {
     Pop-Location
 }
-

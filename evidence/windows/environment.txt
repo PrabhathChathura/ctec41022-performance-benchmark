@@ -1,0 +1,29 @@
+﻿captured_utc=2026-06-28T09:34:50Z
+environment=windows
+source_revision=unknown
+
+[operating_system]
+caption=Microsoft Windows 11 Pro
+version=10.0.26200
+build=26200
+
+[cpu]
+name=Intel(R) Core(TM) i5-8500 CPU @ 3.00GHz
+cores=6
+logical_processors=6
+
+[memory]
+total_bytes=8502673408
+
+[storage]
+name=ST1000DM010-2DM162; media=HDD; bus=SATA; bytes=1000204886016
+name=TEAML5Lite3D120G; media=SSD; bus=SATA; bytes=120034123776
+c_used_bytes=118293712896
+c_free_bytes=806690816
+
+[toolchain]
+gcc=not-installed
+g++=not-installed
+make=not-installed
+gprof=not-installed
+objdump=not-installed

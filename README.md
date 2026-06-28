@@ -11,10 +11,11 @@ make smoke
 
 List the available targets with `make help`. Do not collect official measurements until the environment checks in the implementation plan pass and pilot sizes have been frozen.
 
+For native Windows measurements, clone or copy the repository to an NTFS path and run the PowerShell scripts there. Running a Windows executable against `\\wsl.localhost` would measure WSL file access rather than a clean native-Windows environment.
+
 ## Documents
 
 - Design: `docs/superpowers/specs/2026-06-28-performance-benchmark-suite-design.md`
 - Implementation plan: `docs/superpowers/plans/2026-06-28-performance-benchmark-suite.md`
 
 Raw measurements and conclusions must come from real executions. The repository contains no fabricated benchmark evidence.
-

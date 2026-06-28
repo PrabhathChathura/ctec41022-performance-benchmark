@@ -1,0 +1,3 @@
+   text	   data	    bss	    dec	    hex	filename
+ 103864	   1816	    568	 106248	  19f08	/home/prabhath/works/new assignment/build/o0/benchmark
+  68836	   2072	    568	  71476	  11734	/home/prabhath/works/new assignment/build/o3/benchmark

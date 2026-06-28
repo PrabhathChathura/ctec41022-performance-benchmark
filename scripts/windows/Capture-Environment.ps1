@@ -3,7 +3,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Root = (Resolve-Path (Join-Path $PSScriptRoot "../..")).Path
+$Root = (Resolve-Path (Join-Path $PSScriptRoot "../..")).ProviderPath
 if (-not $OutputPath) {
     $OutputPath = Join-Path $Root "evidence/windows/environment.txt"
 }
@@ -12,7 +12,14 @@ New-Item -ItemType Directory -Force -Path (Split-Path $OutputPath) | Out-Null
 $Lines = [System.Collections.Generic.List[string]]::new()
 $Lines.Add("captured_utc=$([DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ'))")
 $Lines.Add("environment=windows")
-$Lines.Add("source_revision=$(& git -C $Root rev-parse HEAD 2>$null)")
+$SourceRevision = "unknown"
+if (-not $Root.StartsWith("\\wsl")) {
+    $Git = Get-Command git -ErrorAction SilentlyContinue
+    if ($Git) {
+        $SourceRevision = & $Git.Source -C $Root rev-parse HEAD 2>$null
+    }
+}
+$Lines.Add("source_revision=$SourceRevision")
 $Lines.Add("")
 $Lines.Add("[operating_system]")
 $OperatingSystem = Get-CimInstance Win32_OperatingSystem
@@ -51,4 +58,3 @@ foreach ($Tool in @("gcc", "g++", "make", "gprof", "objdump")) {
 
 $Lines | Set-Content -Encoding UTF8 $OutputPath
 Write-Host "Environment evidence written to $OutputPath"
-

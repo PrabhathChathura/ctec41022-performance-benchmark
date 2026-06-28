@@ -1,0 +1,23 @@
+	Command being timed: "/home/prabhath/works/new assignment/build/o3/benchmark --workload cpu --implementation baseline --size 5000000 --threads 1 --seed 41022 --repetition 1 --environment wsl2-profile --run-id profile --temp-dir /home/prabhath/works/new assignment/tmp/wsl2-profile --output /home/prabhath/works/new assignment/evidence/wsl2/profiling-20260628T094613Z/time-results.csv"
+	User time (seconds): 4.25
+	System time (seconds): 0.03
+	Percent of CPU this job got: 100%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:04.29
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 4352
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 161
+	Voluntary context switches: 1
+	Involuntary context switches: 7
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 8
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
