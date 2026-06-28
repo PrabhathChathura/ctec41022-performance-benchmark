@@ -42,7 +42,7 @@ if (-not $Make) {
 
 Push-Location $Root
 try {
-    & $Make.Source clean o0 o1 o2 o3 smoke
+    & $Make.Source "REVISION=$($Config.SOURCE_REVISION)" clean o0 o1 o2 o3 smoke
     if ($LASTEXITCODE -ne 0) { throw "Build or smoke tests failed" }
 
     $Runs = if ($Mode -eq "pilot") { 2 } else { [int]$Config.REPETITIONS }

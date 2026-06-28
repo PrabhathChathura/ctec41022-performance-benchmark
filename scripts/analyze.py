@@ -146,6 +146,18 @@ def summarize(rows: list[dict[str, str]], official: bool) -> list[dict[str, obje
     return summaries
 
 
+def validate_cross_environment_checksums(summaries: list[dict[str, object]]) -> None:
+    comparable: dict[tuple[str, ...], set[str]] = defaultdict(set)
+    fields = ["workload", "implementation", "optimization_level", "threads", "input_size"]
+    for summary in summaries:
+        key = tuple(str(summary[field]) for field in fields)
+        comparable[key].add(str(summary["checksum"]))
+    for key, checksums in comparable.items():
+        if len(checksums) != 1:
+            label = ", ".join(f"{name}={value}" for name, value in zip(fields, key))
+            raise ValueError(f"checksum mismatch across environments: {label}")
+
+
 def write_csv(path: Path, fields: list[str], rows: list[dict[str, object]]) -> None:
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
@@ -275,6 +287,7 @@ def main() -> int:
     try:
         rows = load_rows(args.input)
         summaries = summarize(rows, args.official)
+        validate_cross_environment_checksums(summaries)
         comparisons = comparison_rows(summaries)
         args.output.mkdir(parents=True, exist_ok=True)
         write_csv(args.output / "summary.csv", SUMMARY_FIELDS, summaries)
@@ -302,4 +315,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

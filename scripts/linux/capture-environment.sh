@@ -9,7 +9,7 @@ mkdir -p "$(dirname "$OUTPUT")"
 {
     echo "captured_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     echo "environment=$ENVIRONMENT"
-    echo "source_revision=$(git -C "$ROOT_DIR" rev-parse HEAD 2>/dev/null || echo unknown)"
+    echo "source_revision=$(git -C "$ROOT_DIR" rev-parse HEAD 2>/dev/null || echo "${SOURCE_REVISION:-unknown}")"
     echo
     echo "[kernel]"
     uname -a
@@ -49,4 +49,3 @@ mkdir -p "$(dirname "$OUTPUT")"
 } > "$OUTPUT"
 
 echo "Environment evidence written to $OUTPUT"
-

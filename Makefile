@@ -1,5 +1,5 @@
 CXX ?= g++
-REVISION := $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
+REVISION ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
 BASE_FLAGS := -std=c++17 -Wall -Wextra -Wpedantic -Iinclude -DSOURCE_REVISION=\"$(REVISION)\"
 COMMON_FLAGS := $(BASE_FLAGS) -fopenmp
 SOURCES := src/main.cpp src/cpu.cpp src/memory.cpp src/io.cpp src/mixed.cpp

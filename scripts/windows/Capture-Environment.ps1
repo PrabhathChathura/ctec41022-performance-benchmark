@@ -52,8 +52,17 @@ $Lines.Add("c_used_bytes=$($Drive.Used)")
 $Lines.Add("c_free_bytes=$($Drive.Free)")
 $Lines.Add("")
 $Lines.Add("[toolchain]")
-foreach ($Tool in @("gcc", "g++", "make", "gprof", "objdump")) {
-    $Command = Get-Command $Tool -ErrorAction SilentlyContinue
+$Tools = @{
+    "gcc" = @("gcc")
+    "g++" = @("g++")
+    "make" = @("make", "mingw32-make")
+    "gprof" = @("gprof")
+    "objdump" = @("objdump")
+}
+foreach ($Tool in $Tools.Keys) {
+    $Command = $Tools[$Tool] | ForEach-Object {
+        Get-Command $_ -ErrorAction SilentlyContinue
+    } | Select-Object -First 1
     if ($Command) {
         $Version = & $Command.Source --version 2>&1 | Select-Object -First 1
         $Lines.Add("$Tool=$Version")
