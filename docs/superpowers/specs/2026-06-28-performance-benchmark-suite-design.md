@@ -246,7 +246,7 @@ The normalized result fields will include:
 run_id,timestamp_utc,source_revision,environment,os,compiler,
 workload,implementation,optimization_level,threads,input_size,seed,
 repetition,wall_time_seconds,cpu_time_seconds,cpu_utilization_percent,
-bytes_processed,throughput_mib_per_second,checksum,status
+bytes_processed,operation_count,throughput_mib_per_second,checksum,status
 ```
 
 External profiling evidence will record peak memory and tool-specific metrics alongside, rather than altering, raw timing rows.

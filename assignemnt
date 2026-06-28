@@ -1,0 +1,311 @@
+1. Background 
+Modern software is expected to run efficiently across a variety of computing environments, including 
+native operating systems, virtual machines, containers, and subsystem-based platforms. 
+Performance can vary significantly depending on hardware specifications, operating systems, 
+virtualization technologies, compiler settings, and runtime environments. 
+This assignment provides hands-on experience in benchmarking, profiling, analyzing, and optimizing 
+software performance using different hardware and software configurations. 
+2. Learning Outcomes 
+Upon successful completion of this assignment, students should be able to: 
+1. Measure software performance using industry-standard profiling and benchmarking tools.  
+2. Compare performance across different hardware and software environments.  
+3. Analyze CPU, memory, storage, and virtualization overheads.  
+4. Identify performance bottlenecks using profiling tools.  
+5. Apply optimization techniques and quantify performance improvements.  
+6. Present evidence-based conclusions and recommendations.  
+3. Assignment Tasks 
+Part A – Experimental Environment Setup 
+Each group shall evaluate software performance using at least three (03) different execution 
+environments. 
+Examples include: 
+• Native Ubuntu Installation  
+• Ubuntu on VirtualBox  
+• Ubuntu on VMware  
+• Ubuntu on Hyper-V  
+• Ubuntu on WSL2  
+• Native Windows  
+• Docker Container  
+• Different physical laptops/desktops  
+Students are encouraged to use different hardware configurations where possible. 
+Required Documentation 
+For each environment, document: 
+• Operating System  
+• Processor Model  
+• Number of Cores and Threads  
+• RAM Capacity  
+• Storage Type (SSD/HDD)  
+• Virtualization Technology (if applicable)  
+• Compiler/Runtime Versions  
+Part B – Hardware Characterization 
+Collect and present hardware information using appropriate tools. 
+Examples: 
+Linux 
+• lscpu  
+• free -h  
+• top  
+• htop  
+• vmstat  
+Windows 
+• Task Manager  
+• System Information  
+• Resource Monitor  
+Part C – Benchmark Workloads 
+Implement or adapt benchmark programs representing different workload categories. 
+Task 1 – CPU Intensive Workload 
+Examples: 
+• Prime number computation  
+• Numerical computation  
+• Recursive algorithms  
+Metrics: 
+• Execution time  
+• CPU utilization  
+Task 2 – Memory Intensive Workload 
+Examples: 
+• Large matrix multiplication  
+• Large-scale data structures  
+• Memory allocation experiments  
+Metrics: 
+• Memory usage  
+• Execution time  
+Task 3 – File I/O Intensive Workload 
+Examples: 
+• Processing large files  
+• Reading and writing datasets  
+• Log analysis  
+Metrics: 
+• Throughput  
+• Read/write performance  
+Task 4 – Mixed Workload 
+Examples: 
+• Large-scale sorting  
+• Data processing pipelines  
+• Search and indexing applications  
+Metrics: 
+• Execution time  
+• Memory consumption  
+• CPU utilization  
+Part D – Profiling and Performance Analysis 
+Each group shall use at least two profiling or performance analysis tools. 
+Examples: 
+Linux 
+• perf  
+• gprof  
+• Valgrind  
+• time  
+Windows 
+• Visual Studio Profiler  
+• Windows Performance Analyzer  
+Advanced (Optional) 
+• Intel VTune  
+• AMD uProf  
+Students must provide: 
+• Profiling screenshots  
+• Collected measurements  
+• Identification of bottlenecks  
+Part E – Optimization Activities 
+Based on profiling results, apply and evaluate optimization techniques. 
+Examples: 
+Algorithmic Optimization 
+• Improved algorithms  
+• Improved data structures  
+Compiler Optimization 
+Compare: 
+• O0  
+• O1  
+• O2  
+• O3  
+Parallelization 
+• Multithreading  
+• OpenMP  
+• Task Parallelism  
+Memory Optimization 
+• Reduced allocations  
+• Improved data locality  
+• Buffer reuse  
+Other Optimizations 
+• Caching  
+• Efficient I/O operations  
+• SIMD/Vectorization  
+4. Required Comparisons 
+All groups must perform and discuss the following comparisons where applicable. 
+Comparison 
+Native Ubuntu vs Virtualized Ubuntu 
+Required 
+Ubuntu VM vs WSL2 
+Yes 
+Yes (if available) 
+O0 vs O3 Compiler Optimization 
+Single-thread vs Multi-thread Execution Yes 
+Different Hardware Platforms 
+Yes 
+SSD vs HDD Performance 
+Recommended 
+Optional 
+5. Analysis Questions 
+The report must address the following questions. 
+1. Which environment provided the best overall performance?  
+2. What virtualization overheads were observed?  
+3. How much improvement resulted from compiler optimization?  
+4. Which hardware resource became the primary bottleneck?  
+5. How did CPU-intensive and I/O-intensive workloads differ?  
+6. Were the benchmark results consistent across repeated runs?  
+7. What optimization technique provided the greatest benefit?  
+8. What recommendations would you provide for performance-critical software deployment?  
+6. Deliverables 
+A. Technical Report (15–20 Pages) 
+Suggested structure: 
+1. Introduction 
+2. Experimental Setup 
+3. Hardware and Software Configurations 
+4. Benchmark Design 
+5. Profiling Methodology 
+6. Results and Observations 
+7. Optimization Activities 
+8. Comparative Analysis 
+9. Conclusions and Recommendations 
+10. References 
+11. Appendix 
+B. Source Code 
+Submit all source code and scripts used for: 
+• Benchmarks  
+• Data collection  
+• Optimization experiments  
+7. Use of AI Tools 
+The use of AI-assisted tools (e.g., ChatGPT, GitHub Copilot, Gemini, Claude) is permitted. 
+Students must include a brief declaration in the report indicating: 
+• AI tool(s) used (if any)  
+• Purpose of use  
+• How the generated content/code was verified or modified  
+All submitted work remains the responsibility of the students. Students must be able to explain and 
+justify all code, experiments, analyses, and conclusions presented in the submission. 
+8. Assessment Rubric (100 Marks) 
+Rating Scale 
+Score Level 
+3 
+Excellent 
+2 
+Satisfactory 
+1 
+Needs Improvement 
+Criterion 
+Weight 
+(%) 
+Excellent (3) 
+Needs Improvement 
+(1) 
+Experimental Setup 
+& 
+Environment 
+Configuration 
+15 
+Multiple 
+environments 
+correctly configured 
+and documented 
+Satisfactory (2) 
+Minor 
+issues 
+Limited setup or poor 
+documentation 
+Hardware 
+Characterization 
+setup/documentation 
+10 
+Comprehensive 
+hardware analysis 
+Basic 
+in 
+Incomplete 
+characterization 
+hardware 
+characterization 
+Benchmark 
+Implementation 
+15 
+All benchmark tasks 
+correctly 
+implemented 
+tasks 
+missing/incomplete 
+and 
+executed 
+Effective 
+Profiling Tool Usage 15 
+multiple 
+use 
+of 
+Most tasks completed Several 
+profiling 
+tools with evidence 
+Basic 
+performed 
+profiling 
+Limited 
+evidence 
+profiling 
+Criterion 
+Weight 
+(%) 
+Excellent (3) 
+Needs Improvement 
+(1) 
+Satisfactory (2) 
+Data Collection & 
+Results 
+15 
+Accurate, complete, 
+and 
+repeatable 
+measurements 
+Insightful 
+Adequate 
+measurements 
+Limited 
+or 
+inconsistent 
+measurements 
+Performance 
+Analysis 
+analysis 
+& 
+Interpretation 
+15 
+supported 
+by 
+Reasonable analysis 
+Weak or unsupported 
+analysis 
+Optimization 
+Activities 
+Evaluation 
+& 
+10 
+5 
+evidence 
+Meaningful 
+optimizations 
+quantified 
+improvements 
+Professional, 
+with 
+Some 
+effort 
+optimization 
+Minimal optimization 
+effort 
+Report Quality & 
+Presentation 
+Poor organization or 
+clarity 
+well
+structured, and clear Acceptable quality 
+Total Marks: 100 
+Bonus Challenge (Optional) 
+Investigate and quantify the performance differences among: 
+• Native Ubuntu  
+• WSL2 Ubuntu  
+• VirtualBox Ubuntu  
+• VMware Ubuntu  
+For CPU, memory, and I/O workloads, calculate and discuss the observed virtualization overhead (%) 
+and provide recommendations for performance-sensitive applications. 
+Bonus Marks: Up to 10 additional marks (at lecturer discretion).
