@@ -1,5 +1,5 @@
 ---
-title: "Cross-Environment Software Performance Benchmarking and Optimization"
+title: "Performance Comparison of Windows, WSL2 and Docker"
 subtitle: "CTEC41022 – Software Hardware Optimization Techniques"
 author:
   - "Student name: [ENTER NAME]"
@@ -10,23 +10,23 @@ date: "Submission date: [ENTER DATE]"
 
 # Abstract
 
-This project investigates how the same C++17 program behaves in three execution environments on one computer: native Windows 11, Ubuntu on Windows Subsystem for Linux 2 (WSL2), and an Ubuntu 24.04 Docker container. Four workloads were implemented to stress CPU computation, memory access, file input/output, and a mixed data-processing pipeline. Each workload has a straightforward baseline and a focused optimized version. Compiler optimization (`-O0` to `-O3`) and OpenMP execution with one and six threads were also compared.
+In this project, we tested the same C++17 program in three environments: native Windows 11, Ubuntu on WSL2, and an Ubuntu Docker container. We created four workloads for CPU, memory, file I/O, and mixed processing. Each workload had a basic version and an optimized version. We also compared compiler levels from `-O0` to `-O3` and tested one thread against six OpenMP threads.
 
-The experiment used a fixed seed and fixed workload sizes. Every official configuration had two warm-ups followed by ten measured repetitions. A checksum was recorded for every run so that faster code could not silently produce a different answer. The final dataset contains 780 successful rows: 260 from each environment. Median time was used as the main result because it is less affected by occasional host interruptions than a single run or the arithmetic mean.
+We used the same input sizes and seed in every environment. Each test had two warm-up runs and ten recorded runs. The final dataset contains 780 successful results, with 260 from each environment. Checksums were used to make sure that faster versions still produced the correct answer.
 
-The largest improvement came from memory locality. At `-O3`, changing column-major traversal of row-major data to row-major traversal produced speedups from 27.85× on Windows to 46.83× on WSL2. The optimized CPU algorithm gained 2.37×–3.12×, chunked file I/O gained 2.37×–5.17×, and the mixed optimization gained 1.18×–1.93×. Six OpenMP threads improved optimized CPU execution by 3.81×–4.24×, but optimized memory execution improved by only 1.19×–1.56× because memory bandwidth became the limit. Native Windows was not the fastest in every test because it used GCC 16.1 while Linux used GCC 13.3, and the operating-system and filesystem paths also differed. Therefore, the results support workload-specific deployment decisions rather than one universal environment ranking.
+The memory optimization gave the biggest improvement. Changing the access order from column-major to row-major was between 27.85 and 46.83 times faster. The CPU optimization was between 2.37 and 3.12 times faster. Six threads gave around 4 times speedup for the CPU workload, but only a small improvement for the optimized memory workload. The results show that good algorithms and memory access patterns can be more important than only adding more threads.
 
 # Introduction
 
 ## Background
 
-Software performance depends on more than processor clock speed. The same source code may use different compilers, system libraries, schedulers, filesystems, virtualization layers, and resource limits. A program that is CPU-bound may react differently to WSL2 or containers than a program that repeatedly accesses storage. Compiler optimization can remove unnecessary instructions, but it cannot always repair a poor algorithm or a cache-unfriendly access pattern. These ideas are central to the lecture material for CTEC41022.
+Program speed does not depend only on the processor. The operating system, compiler, memory access, storage, virtualization, and number of threads can also change the result. For example, a CPU-heavy program may work well in WSL2, while a file-heavy program may become slow when it uses a Windows-mounted folder.
 
-This assignment required at least three execution environments, four workload categories, at least two profiling tools, optimization activities, repeated measurements, and evidence-based answers to eight analysis questions. The selected environments were available on the same physical machine, allowing the software stack to change while the processor remained fixed.
+This assignment asked us to test at least three environments and four types of workloads. It also asked for profiling, optimization, repeated tests, and comparisons. We used one physical computer so that the processor stayed the same while the software environment changed.
 
 ## Aim and objectives
 
-The aim was to create a small reproducible benchmark suite and use it to explain performance differences. The objectives were to:
+The aim was to build a simple benchmark suite and compare its performance. The objectives were to:
 
 - characterize the physical computer and the three software environments;
 - implement CPU, memory, file I/O, and mixed workloads in C++17;
@@ -35,12 +35,12 @@ The aim was to create a small reproducible benchmark suite and use it to explain
 - compare one-thread and six-thread OpenMP execution where appropriate;
 - collect ten official repetitions per configuration;
 - use GNU time, gprof, and Valgrind Cachegrind to identify bottlenecks;
-- calculate speedup, variability, CPU utilization, throughput, and environment overhead;
-- produce conclusions that are supported by raw measurements.
+- calculate speedup, CPU use, throughput, and result variation;
+- support the conclusions using real measurements.
 
 ## Scope
 
-The study uses one Intel Core i5-8500 computer. It does not compare different physical computers, a native Ubuntu installation, or separate SSD and HDD runs. Docker is hosted by the same WSL2 kernel, so Docker versus WSL2 represents incremental container and filesystem effects rather than an independent hypervisor. These boundaries are discussed again in the limitations section.
+The study uses one Intel Core i5-8500 computer. We did not have another physical computer or a native Ubuntu installation. We also did not perform a separate SSD versus HDD test. Docker and WSL2 use the same Linux kernel on this computer, so Docker is not a completely separate virtual machine.
 
 ![Figure 1. Three measured environments and the shared analysis path.](figures/environment-flow.png){width=95%}
 
@@ -48,9 +48,9 @@ The study uses one Intel Core i5-8500 computer. It does not compare different ph
 
 ## Physical hardware
 
-The host is a desktop computer with an Intel Core i5-8500 processor. It has six physical cores, six logical processors, no simultaneous multithreading, and a base frequency of 3.00 GHz. WSL2 reported 192 KiB total L1 data cache, 192 KiB total L1 instruction cache, 1.5 MiB total L2 cache, and one shared 9 MiB L3 cache. Installed memory was 8,502,673,408 bytes, approximately 7.92 GiB.
+The computer has an Intel Core i5-8500 processor with six physical cores and six logical processors. Its base speed is 3.00 GHz. It has a shared 9 MiB L3 cache and about 7.92 GiB of installed RAM.
 
-Two SATA drives were detected: a 120 GB TEAM L5Lite3D SSD and a 1 TB Seagate ST1000DM010 HDD. The Windows C: volume was almost full during the experiment. To avoid growing the WSL virtual disk on C:, experiment repositories and large temporary files were placed on G:. This prevented a failed run but changed the WSL file-I/O path; this is an important limitation, not hidden data.
+The computer has a 120 GB SSD and a 1 TB HDD. The C: drive was almost full, so the project and large temporary files were kept on G:. This allowed the tests to finish safely. However, it also made WSL file access slower because WSL had to access the Windows drive.
 
 ## Environment configuration
 
@@ -66,7 +66,7 @@ Two SATA drives were detected: a 120 GB TEAM L5Lite3D SSD and a 1 TB Seagate ST1
 | Timed I/O location | G: NTFS | G: through `/mnt/g` (DrvFs/9P) | Container overlay on an ext4 data image stored on G: |
 | Source revision label | `2139dc4` | `2139dc4` | `2139dc4` |
 
-Windows used the native MSYS2 UCRT64 toolchain. WSL2 used the healthy `Ubuntu` distribution. Docker Desktop's existing data virtual disk had ext4 I/O errors and became read-only. Existing Docker images and containers were permitted to be removed, but the active WSL session prevented safe detachment of that disk. A separate Docker Engine 29.6.1 was therefore run inside the healthy WSL2 distribution with a new ext4 data image on G:. The benchmark still ran in a genuine Ubuntu container with CPU and memory limits, while avoiding fabricated results or further damage to C:.
+Windows used MSYS2 with GCC. WSL2 used Ubuntu 24.04. Docker Desktop had a damaged data disk, so a separate Docker Engine was started inside the working WSL2 installation. Its data was stored in a new ext4 image on G:. The benchmark still ran inside a real Ubuntu container with a limit of six CPUs and 3 GiB of memory.
 
 ## Environment evidence
 
@@ -88,9 +88,9 @@ The exact commands for these screenshots are listed in `report/SCREENSHOT-GUIDE.
 
 ## Program structure
 
-One command-line executable owns argument validation, timing, checksum validation, and CSV output. Four focused source modules implement the workloads. This structure was deliberately kept simple: the task did not need a benchmark framework, database, web interface, or service architecture.
+We used one command-line program with four C++ source files for the workloads. The main program reads the options, starts the selected workload, measures it, checks the result, and writes one row to a CSV file.
 
-The executable accepts workload, implementation, thread count, size, seed, repetition, environment label, output file, run identifier, and temporary directory. Each successful call appends one normalized CSV row. Important fields include wall time, process CPU time, approximate CPU utilization, bytes processed, operation count, throughput, checksum, and status.
+The main options are workload, basic or optimized version, thread count, input size, seed, and output file. Each CSV row stores the time, CPU use, throughput, checksum, and status.
 
 Approximate process CPU utilization is calculated as:
 
@@ -98,25 +98,23 @@ $$
 \text{CPU utilization (\%)} = \frac{T_{CPU}}{T_{wall}} \times 100
 $$
 
-Values above 100% are valid when several threads consume CPU time concurrently.
+CPU use can be above 100% when several threads run at the same time.
 
 ## CPU-intensive workload
 
-The CPU workload counts prime numbers up to 5,000,000. The baseline tests every possible divisor from 2 to the square root of each candidate. The optimized version handles 2 and 3 separately and tests divisors of the form $6k \pm 1$. The mathematical result is unchanged, but fewer remainder operations are executed. OpenMP distributes independent candidate values and combines the result with a reduction.
+The CPU workload counts prime numbers up to 5,000,000. The basic version checks every possible divisor up to the square root. The optimized version handles 2 and 3 first, then checks values in the form $6k \pm 1$. This removes many unnecessary checks. OpenMP splits the numbers between threads.
 
 ## Memory-intensive workload
 
-The memory workload uses a flattened 8192 × 8192 logical matrix and repeats a deterministic integer reduction. The baseline visits row-major storage in column-major order. Consecutive accesses are far apart, so fewer useful values arrive in each cache line. The optimized version visits row-major storage in row-major order. Both produce checksum 137,304,735,744. OpenMP divides independent outer-loop ranges among threads.
+The memory workload uses an 8192 × 8192 matrix stored in one array. The basic version reads it column by column even though it is stored row by row. The optimized version reads it row by row. This makes better use of CPU cache. Both versions produce the same checksum.
 
 ## File-I/O workload
 
-The I/O workload generates, writes, reads, and verifies 5,000,000 fixed 32-byte records. This represents 160,000,000 bytes in one direction and 320,000,000 total bytes processed. The baseline performs one record operation at a time. The optimized version reuses a 1 MiB buffer. Both versions calculate the same content checksum and delete temporary files after validation.
-
-These are application-visible buffered I/O measurements. They include filesystem and page-cache effects and must not be interpreted as direct physical-disk bandwidth.
+The I/O workload writes and reads 5,000,000 fixed-size records. The basic version processes one record at a time. The optimized version uses a reusable 1 MiB buffer. Both versions verify the file and delete the temporary data after the test. These results include operating-system caching, so they are not direct physical-disk speed tests.
 
 ## Mixed workload
 
-The mixed workload processes 1,000,000 deterministic records. It loads data, transforms values, sorts records, performs searches, and produces a compact summary. The baseline allows repeated vector growth, uses temporary intermediate buffers, and performs linear searches. The optimized version reserves known capacity, reuses storage, performs transformations in place where possible, and uses binary search after sorting. Both versions return the same checksum.
+The mixed workload loads 1,000,000 records, changes values, sorts them, searches them, and creates a summary. The basic version grows vectors when needed, creates temporary buffers, and uses linear search. The optimized version reserves memory early, reuses buffers, and uses binary search after sorting. Both versions return the same checksum.
 
 ![Figure 2. Relationship between observed bottlenecks and the applied changes.](figures/optimization-map.png){width=98%}
 
@@ -124,7 +122,7 @@ The mixed workload processes 1,000,000 deterministic records. It loads data, tra
 
 ## Build matrix
 
-The full experiment compared `-O0` and `-O3` for every baseline and optimized workload. CPU and memory were measured with one and six threads. I/O and mixed workloads remained single-threaded because parallelizing them would change the benchmark design. A smaller CPU-only sweep measured `-O1` and `-O2` so the lecture's four compiler levels could be compared without unnecessarily multiplying every workload.
+We compared `-O0` and `-O3` for all workloads. CPU and memory were tested with one and six threads. I/O and mixed tests used one thread. We also tested the CPU workload with `-O1` and `-O2` so that all four compiler levels from the lectures were included.
 
 | Build | Main flags | Purpose |
 |---|---|---|
@@ -135,27 +133,26 @@ The full experiment compared `-O0` and `-O3` for every baseline and optimized wo
 | Profile | `-O2 -g -pg` | Sequential gprof hotspot collection |
 | Cachegrind | `-O1 -g -fno-omit-frame-pointer` | Cache simulation and source attribution |
 
-`-march=native` was not used because it would make compiler and environment comparisons less portable.
+We did not use `-march=native` because we wanted the same build settings in all environments.
 
 ## Calibration and controls
 
-Pilot runs first used smaller inputs. Worst-case WSL2 calibration then selected sizes large enough to produce measurable times without making the complete matrix impractical. The final values were frozen in `config/experiment.conf` with seed 41022 and six requested threads.
+We first used small pilot tests. We then increased the sizes until the results were easy to measure but did not take too long. The final sizes and seed 41022 were saved in `config/experiment.conf` and were not changed between environments.
 
 Every official configuration followed the same sequence:
 
-1. rebuild O0, O1, O2, and O3 from the frozen source;
-2. run O0 and O3 smoke tests;
-3. perform two unrecorded warm-ups;
-4. perform ten recorded repetitions;
-5. verify and record the checksum after every repetition;
-6. pause briefly between configuration groups;
-7. write to a new session-specific CSV file rather than overwriting evidence.
+1. build O0, O1, O2, and O3;
+2. run the smoke tests;
+3. run two warm-ups;
+4. record ten test runs;
+5. check the checksum after each run;
+6. save the results in a new CSV file.
 
 The three official files contain 261 lines each: one header and 260 data rows. Combined analysis validated 780 successful data rows and 78 unique configurations.
 
 ## Statistical analysis
 
-For each configuration, the analysis script calculates median, mean, minimum, maximum, sample standard deviation, coefficient of variation (CV), average process CPU utilization, average throughput, and checksum. Median wall time is the main comparison because a host operating system may briefly interrupt a benchmark. Speedup is calculated as:
+The analysis script calculates the median, mean, minimum, maximum, standard deviation, coefficient of variation (CV), CPU use, and throughput. We mainly used the median because one slow background event can affect the mean. Speedup was calculated as:
 
 $$
 \text{Speedup} = \frac{T_{reference}}{T_{improved}}
@@ -167,7 +164,7 @@ $$
 \text{Overhead (\%)} = \frac{T_{environment} - T_{Windows}}{T_{Windows}} \times 100
 $$
 
-A negative value means the compared environment was faster in that configuration. It does not prove that virtualization has negative cost; compiler versions, libraries, and filesystem paths are also changing.
+A negative overhead means that the compared environment was faster in that test. This can happen because the Windows and Linux compilers were different, so it does not mean virtualization always improves performance.
 
 **SCREENSHOT 04 – Native Windows smoke test and official CSV completion evidence**
 
@@ -185,7 +182,7 @@ A negative value means the compared environment was faster in that configuration
 
 ## GNU time
 
-GNU `/usr/bin/time -v` measured an O3 CPU baseline run. It reported approximately 4.29 seconds elapsed, 100% CPU usage, 4,352 KiB maximum resident set size, no major page faults, 161 minor page faults, one voluntary context switch, and seven involuntary context switches. This confirms that the prime workload is CPU-bound and has a small memory footprint.
+We used GNU `/usr/bin/time -v` on an O3 CPU test. It took about 4.29 seconds, used 100% CPU, and used a maximum of 4,352 KiB of memory. This showed that the prime-number test mainly depends on CPU speed and does not need much memory.
 
 **SCREENSHOT 07 – GNU time output**
 
@@ -193,7 +190,7 @@ GNU `/usr/bin/time -v` measured an O3 CPU baseline run. It reported approximatel
 
 ## gprof
 
-The gprof build disabled OpenMP pragmas because traditional gprof does not reliably attribute work executed by multiple OpenMP threads. The flat profile attributed 100% of the sampled 4.41 seconds to `bench::run_cpu`. CSV writing and command-line handling were not meaningful bottlenecks. This supported optimizing prime testing rather than adding complexity to the reporting code.
+We used gprof on the single-threaded profiling build. It showed that `bench::run_cpu` used 100% of the sampled 4.41 seconds. CSV writing and command-line code were not important in this test. Therefore, we focused on reducing the number of prime divisor checks.
 
 **SCREENSHOT 08 – gprof flat profile showing `bench::run_cpu`**
 
@@ -201,7 +198,7 @@ The gprof build disabled OpenMP pragmas because traditional gprof does not relia
 
 ## Valgrind Cachegrind
 
-Cachegrind compared baseline and optimized memory traversal at a smaller 512 × 512 profile size because simulation is much slower than normal execution. The baseline produced 1,065,034 L1 data read misses, while the row-major version produced 81,969. This is a reduction of approximately 92.3%. The checksums remained identical. The result directly supports the lecture principle that access order and spatial locality can matter more than extra arithmetic.
+Cachegrind is much slower than normal execution, so we used a smaller 512 × 512 matrix for profiling. The basic version had 1,065,034 L1 data read misses. The row-major version had only 81,969. This was about 92.3% fewer misses, while both versions produced the same answer. This clearly showed that the memory access order was the problem.
 
 **SCREENSHOT 09 – Cachegrind baseline and optimized totals**
 
@@ -209,13 +206,13 @@ Cachegrind compared baseline and optimized memory traversal at a smaller 512 × 
 
 ## Binary inspection
 
-GNU `size` reported 106,248 bytes for the O0 executable and 71,476 bytes for the O3 executable, a reduction of about 32.7% for this build. `objdump` assembly files were also preserved. Binary size alone is not a performance measurement, but it shows that compiler optimization substantially changed the generated program.
+GNU `size` reported 106,248 bytes for the O0 program and 71,476 bytes for the O3 program. The O3 binary was about 32.7% smaller. We also saved the `objdump` assembly output. Binary size does not directly show speed, but it confirms that the compiler changed the generated code.
 
-# Results
+# Results and Observations
 
 ## Overall optimized performance
 
-Table 4 presents the median wall time for the O3 optimized, single-thread configuration. These are useful deployment comparisons, but they include OS, compiler, library, and filesystem differences.
+The following table shows the median time for the optimized O3 programs using one thread.
 
 | Workload | Windows median (s) | WSL2 median (s) | Docker median (s) |
 |---|---:|---:|---:|
@@ -226,11 +223,13 @@ Table 4 presents the median wall time for the O3 optimized, single-thread config
 
 ![Figure 3. O3 optimized single-thread medians. A logarithmic axis keeps all four workloads visible.](figures/environment-comparison.png){width=92%}
 
-Linux was faster than native Windows for optimized CPU execution, most likely because compiler version and runtime code generation differed. Docker was only 1.89% faster than WSL2 for CPU and 8.84% faster for memory. These small differences do not prove that a container accelerates computation; both share the WSL2 kernel and normal run-to-run variation remains.
+Linux was faster than Windows in the optimized CPU test. One reason may be that Windows used GCC 16.1 while Linux used GCC 13.3. Docker and WSL2 were close for CPU and memory because they use the same processor and WSL2 kernel.
 
-The WSL2 I/O and mixed results were much slower. WSL2's optimized I/O median was 1.639487 seconds compared with 0.124423 seconds on Windows, equivalent to 1,217.67% overhead. The WSL2 mixed median was 400.51% above Windows. Both workloads read or write temporary data on `/mnt/g`, which crosses the WSL DrvFs/9P boundary to NTFS. Native Windows accesses G: directly, while Docker used its container overlay on ext4. This is therefore a filesystem-path result as well as an environment result.
+WSL2 was much slower for I/O and mixed processing. Its I/O median was 1.639487 seconds, while Windows took 0.124423 seconds. The main reason is that the WSL2 test files were placed on `/mnt/g`, which is a Windows-mounted drive. Windows accessed G: directly, and Docker used its own Linux container filesystem.
 
-## Manual optimization
+# Optimization Activities
+
+## Code optimization
 
 | Workload | Windows speedup | WSL2 speedup | Docker speedup |
 |---|---:|---:|---:|
@@ -241,9 +240,9 @@ The WSL2 I/O and mixed results were much slower. WSL2's optimized I/O median was
 
 ![Figure 4. Speedup of each O3 optimized implementation over its O3 baseline.](figures/optimization-speedups.png){width=92%}
 
-Memory locality was the strongest optimization in every environment. WSL2 memory fell from 4.104565 seconds to 0.087656 seconds. Docker fell from 3.614888 seconds to 0.079905 seconds, and Windows fell from 2.645455 seconds to 0.094977 seconds. Cachegrind explains the direction of this result: row-major traversal uses each fetched cache line much more effectively.
+Memory locality was the best optimization in all three environments. In WSL2, memory time fell from 4.104565 seconds to 0.087656 seconds. Docker fell from 3.614888 to 0.079905 seconds, and Windows fell from 2.645455 to 0.094977 seconds. This matches the Cachegrind result because row-major access makes better use of each cache line.
 
-The CPU optimization was consistently useful because it removed divisor tests before any compiler optimization. Chunked I/O reduced library and system-call overhead, although the exact gain depended heavily on the filesystem path and page cache. The mixed optimization was smaller because sorting and file access remain necessary in both implementations.
+The CPU optimization also worked well because it removed unnecessary divisor checks. The I/O buffer reduced the number of small read and write operations. The mixed optimization gave a smaller improvement because both versions still had to load, sort, search, and save data.
 
 ## Compiler optimization
 
@@ -255,7 +254,7 @@ The optimized one-thread CPU medians were:
 | WSL2 | 2.312 | 1.853 | 1.388 | 1.380 | 1.67× |
 | Docker | 2.319 | 1.835 | 1.370 | 1.354 | 1.71× |
 
-O2 and O3 were nearly identical for this CPU algorithm. This means O3 is not automatically much faster than O2. Windows also showed a smaller O0-to-O3 gain, which may be related to the different GCC 16.1 toolchain and its unoptimized code generation. Across other optimized workloads, O0-to-O3 effects were larger, particularly for the row-major memory loop: 14.29× on Windows, 9.23× on WSL2, and 9.62× in Docker.
+O2 and O3 were almost the same for the CPU workload. Therefore, O3 is not always much faster than O2. Windows had a smaller O0-to-O3 improvement, possibly because it used a different GCC version. The optimized memory loop gained much more from the compiler: 14.29× on Windows, 9.23× on WSL2, and 9.62× in Docker.
 
 ## Parallel execution
 
@@ -267,11 +266,11 @@ O2 and O3 were nearly identical for this CPU algorithm. This means O3 is not aut
 
 ![Figure 5. Six-thread speedup for optimized CPU and memory workloads.](figures/parallel-speedups.png){width=92%}
 
-No workload reached ideal 6× scaling. CPU achieved about 3.8×–4.2× because work is independent but thread creation, scheduling, reduction, and unequal prime-test costs remain. The optimized memory loop was already very short and sequentially efficient. Six workers competed for shared memory bandwidth, so additional threads provided only 1.19×–1.56×.
+Six threads did not give a full 6× speedup. The CPU workload reached about 3.8× to 4.2× because creating and managing threads also takes time. The optimized memory loop gained only 1.19× to 1.56× because all threads shared the same memory bandwidth.
 
 ## Repeatability
 
-Most CPU measurements were stable. The O3 optimized single-thread CPU CV was 0.97% on Windows, 1.14% on WSL2, and 0.86% in Docker. O3 optimized memory CV ranged from 3.24% to 7.27%. Windows mixed had 15.29% CV and WSL2 I/O had 10.34% CV. Several WSL2 O0 runs experienced large host interruptions, including isolated CPU and mixed outliers. No outlier was deleted from raw data. Median reporting reduced its influence, and the CV records the instability.
+Most CPU results were stable. The CPU CV was close to 1% in every environment. Memory CV was between 3.24% and 7.27%. I/O and mixed tests changed more because of caching and background activity. We kept every official result, including slow outliers, and used the median to reduce their effect.
 
 **SCREENSHOT 10 – Combined official summary and generated charts**
 
@@ -281,47 +280,47 @@ Most CPU measurements were stable. The O3 optimized single-thread CPU CV was 0.9
 
 ## 1. Which environment provided the best overall performance?
 
-There was no single winner for every workload. Docker had the lowest optimized O3 CPU median (1.354257 s) and memory median (0.079905 s). Native Windows had the lowest I/O median (0.124423 s) and mixed median (0.122636 s), although Docker was very close at 0.130235 s and 0.125338 s. WSL2 was competitive for CPU and memory but much slower for I/O and mixed processing because temporary files were on a Windows-mounted path. For this measured setup, Docker or WSL2 is suitable for compute-heavy work, while native Windows or container-local storage is preferable to WSL access through `/mnt/g` for file-heavy work.
+There was no winner for every workload. Docker was fastest for optimized CPU (1.354257 s) and memory (0.079905 s). Windows was fastest for I/O (0.124423 s) and mixed work (0.122636 s). WSL2 was good for CPU and memory but slow for file work on `/mnt/g`. For this computer, Docker or WSL2 is suitable for CPU work, but Windows or Docker-local storage is better for file-heavy work.
 
 ## 2. What virtualization overheads were observed?
 
-Using Windows as the reference, WSL2's O3 optimized CPU result was 23.78% faster and Docker was 25.22% faster. These negative overhead values are not evidence that virtualization has zero cost; Linux GCC 13.3 and Windows GCC 16.1 generated different code. WSL2 memory was 7.71% faster than Windows with one thread but 20.55% slower with six. The strongest positive overheads were WSL2 I/O (1,217.67%) and mixed processing (400.51%). Docker added little CPU overhead relative to WSL2 and avoided the slow `/mnt/g` timed path by using container-local overlay storage.
+Compared with Windows, WSL2 CPU was 23.78% faster and Docker CPU was 25.22% faster in the selected O3 test. This does not mean virtualization has no cost because Windows and Linux used different GCC versions. The biggest overhead was WSL2 I/O at 1,217.67%. Docker had very little extra CPU overhead compared with WSL2.
 
 ## 3. How much improvement resulted from compiler optimization?
 
-For the optimized CPU algorithm, O3 was 1.10× faster than O0 on Windows, 1.67× on WSL2, and 1.71× in Docker. The memory loop gained much more from compiler optimization, up to 14.29× on Windows. O2 and O3 CPU results were almost equal, demonstrating diminishing returns. Compiler flags should therefore be measured on the actual workload rather than assumed to have a fixed benefit.
+For the optimized CPU algorithm, O3 was 1.10× faster than O0 on Windows, 1.67× on WSL2, and 1.71× in Docker. The memory loop gained up to 14.29×. O2 and O3 CPU results were almost equal, so higher optimization does not always give a large extra improvement.
 
 ## 4. Which hardware resource became the primary bottleneck?
 
-The primary resource depended on the workload. GNU time and gprof showed CPU execution was processor-bound. Cachegrind showed memory baseline performance was dominated by cache misses; after fixing locality, shared memory bandwidth limited parallel scaling. File I/O was controlled by filesystem path, buffering, and page cache. The mixed workload combined CPU sorting with file access, so the slow WSL mounted-drive path became visible.
+The bottleneck changed with the workload. GNU time and gprof showed that the CPU test was processor-bound. Cachegrind showed that the basic memory test had too many cache misses. After fixing the access order, memory bandwidth limited the six-thread result. The I/O workload mainly depended on the filesystem and buffering.
 
 ## 5. How did CPU-intensive and I/O-intensive workloads differ?
 
-CPU timings were stable and stayed close across WSL2 and Docker because both execute on the same processor. They benefited from algorithm improvement, compiler optimization, and OpenMP. I/O timings differed far more across environments because each path passed through different filesystem layers. CPU utilization for optimized O3 CPU was approximately 100% in one-thread runs. WSL2 optimized I/O averaged only about 8% process CPU utilization, showing that it spent much of its wall time waiting rather than computing.
+CPU timings were stable and were close in WSL2 and Docker because both used the same processor. CPU work improved with better code, compiler optimization, and OpenMP. I/O changed much more between environments because each one used a different filesystem path. WSL2 I/O used only about 8% CPU, which means it spent most of its time waiting for file operations.
 
 ## 6. Were results consistent across repeated runs?
 
-CPU results were highly consistent, with CV close to 1% in the principal optimized configuration. Memory was also reasonably consistent. I/O and mixed workloads showed greater variability because caches, storage queues, and background host activity change over time. The use of ten repetitions, warm-ups, medians, CV, and complete raw CSV files makes this variation visible instead of hiding it.
+Yes, especially for CPU tests. Their CV was close to 1%. Memory was also reasonably stable. I/O and mixed results changed more because of cache and background activity. Ten runs and the median made the final comparison more reliable.
 
 ## 7. What optimization technique provided the greatest benefit?
 
-Improved data locality produced the greatest benefit: 27.85×–46.83× at O3. Cachegrind measured about 92.3% fewer L1 data read misses in the profile case. This improvement was larger than adding threads, changing compiler flags alone, or reducing mixed-pipeline allocations. It confirms that arranging access to match memory layout can be more important than adding complex code.
+Improved memory locality gave the greatest benefit: 27.85× to 46.83×. Cachegrind measured about 92.3% fewer L1 data read misses. This was a larger gain than compiler settings or extra threads.
 
 ## 8. What deployment recommendations follow?
 
-First, profile before optimizing and preserve a correctness checksum. Second, improve algorithms and memory locality before adding threads. Third, use `-O2` or `-O3` release builds but benchmark both because O3 may not materially beat O2. Fourth, keep file-heavy WSL workloads inside the Linux filesystem instead of `/mnt/c` or `/mnt/g` where possible. Fifth, use container-local or managed Linux volumes for container I/O rather than slow cross-OS bind paths. Finally, choose an environment per workload and operational requirement; small compute differences may be less important than reproducibility, deployment, security, and maintenance.
+Profile the program before changing it. Improve the algorithm and memory access before adding threads. Use `-O2` or `-O3` for release builds, but measure both. Keep file-heavy WSL programs inside the Linux filesystem instead of `/mnt/c` or `/mnt/g`. For Docker, use container-local storage or Linux volumes. Finally, select the environment based on the main workload instead of assuming that one environment is always fastest.
 
 # Conclusions and Recommendations
 
-The benchmark suite completed all four required workload categories in three environments and preserved 780 official results. Correctness was maintained across compilers, optimizations, threads, and environments through deterministic inputs and checksums. Profiling led to focused changes rather than speculative complexity.
+We completed all four workloads in Windows, WSL2, and Docker. The final dataset has 780 official results. Checksums confirmed that the different versions produced the same answers.
 
-The main conclusion is that source-level structure matters greatly. Row-major memory traversal delivered the largest speedup and was supported by Cachegrind evidence. The CPU algorithm also benefited consistently from doing less work. Compiler optimization was valuable, but its effect varied by workload and compiler. OpenMP was effective for independent CPU tasks but much less effective after the memory loop reached bandwidth limits.
+The best optimization was changing memory access from column-major to row-major. The CPU algorithm also improved because it performed fewer checks. Compiler optimization helped, but the amount changed by workload. OpenMP worked well for CPU work but gave only a small gain after the memory loop became limited by memory bandwidth.
 
-The environment comparison must be read with its constraints. Docker and WSL2 shared a kernel, Windows used a different GCC version, and WSL2 file tests crossed into NTFS because C: lacked safe free space. For this machine, optimized compute performance was similar between WSL2 and Docker, while filesystem placement dominated I/O. A future experiment should repeat I/O on the WSL ext4 filesystem, add a native Ubuntu boot, and compare SSD and HDD using controlled cache conditions.
+This experiment also had limits. Docker and WSL2 shared the same kernel, Windows used a different GCC version, and WSL2 file tests used a Windows-mounted drive. A future test could use native Ubuntu, keep WSL files inside ext4, and compare the SSD and HDD separately.
 
 # AI Use Declaration
 
-OpenAI Codex was used to help structure the C++ project, draft automation and analysis scripts, troubleshoot the local WSL/Docker setup, generate an initial report draft, and check consistency between evidence and written claims. The generated work was verified by compiling O0/O3 builds, running smoke tests, checking deterministic checksums, preserving raw CSV files, validating ten repetitions per configuration, and comparing report values with generated summaries. The student remains responsible for reviewing, explaining, and modifying the submitted work.
+OpenAI Codex was used to help organize the project, draft some code and scripts, solve setup problems, and prepare the first report draft. We checked the work by compiling the program, running smoke tests, comparing checksums, keeping all raw CSV results, and checking the report values against the generated summaries. The final work was reviewed and remains our responsibility.
 
 # References
 
