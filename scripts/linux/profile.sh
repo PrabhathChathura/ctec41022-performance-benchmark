@@ -5,10 +5,11 @@ ROOT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 ENVIRONMENT=${1:-wsl2}
 OUTPUT_DIR="$ROOT_DIR/evidence/$ENVIRONMENT/profiling-$(date -u +%Y%m%dT%H%M%SZ)"
 TEMP_DIR="$ROOT_DIR/tmp/$ENVIRONMENT-profile"
-mkdir -p "$OUTPUT_DIR" "$TEMP_DIR"
+mkdir -p "$OUTPUT_DIR"
 
 cd "$ROOT_DIR"
 make clean o0 o3 profile valgrind-build
+mkdir -p "$TEMP_DIR"
 
 COMMON=(--threads 1 --seed 41022 --repetition 1 --environment "$ENVIRONMENT-profile" --run-id profile --temp-dir "$TEMP_DIR")
 
