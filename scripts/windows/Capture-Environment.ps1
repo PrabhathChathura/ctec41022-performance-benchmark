@@ -1,0 +1,54 @@
+param(
+    [string]$OutputPath
+)
+
+$ErrorActionPreference = "Stop"
+$Root = (Resolve-Path (Join-Path $PSScriptRoot "../..")).Path
+if (-not $OutputPath) {
+    $OutputPath = Join-Path $Root "evidence/windows/environment.txt"
+}
+New-Item -ItemType Directory -Force -Path (Split-Path $OutputPath) | Out-Null
+
+$Lines = [System.Collections.Generic.List[string]]::new()
+$Lines.Add("captured_utc=$([DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ'))")
+$Lines.Add("environment=windows")
+$Lines.Add("source_revision=$(& git -C $Root rev-parse HEAD 2>$null)")
+$Lines.Add("")
+$Lines.Add("[operating_system]")
+$OperatingSystem = Get-CimInstance Win32_OperatingSystem
+$Lines.Add("caption=$($OperatingSystem.Caption)")
+$Lines.Add("version=$($OperatingSystem.Version)")
+$Lines.Add("build=$($OperatingSystem.BuildNumber)")
+$Lines.Add("")
+$Lines.Add("[cpu]")
+$Processor = Get-CimInstance Win32_Processor | Select-Object -First 1
+$Lines.Add("name=$($Processor.Name)")
+$Lines.Add("cores=$($Processor.NumberOfCores)")
+$Lines.Add("logical_processors=$($Processor.NumberOfLogicalProcessors)")
+$Lines.Add("")
+$Lines.Add("[memory]")
+$Computer = Get-CimInstance Win32_ComputerSystem
+$Lines.Add("total_bytes=$($Computer.TotalPhysicalMemory)")
+$Lines.Add("")
+$Lines.Add("[storage]")
+Get-PhysicalDisk | ForEach-Object {
+    $Lines.Add("name=$($_.FriendlyName); media=$($_.MediaType); bus=$($_.BusType); bytes=$($_.Size)")
+}
+$Drive = Get-PSDrive -Name C
+$Lines.Add("c_used_bytes=$($Drive.Used)")
+$Lines.Add("c_free_bytes=$($Drive.Free)")
+$Lines.Add("")
+$Lines.Add("[toolchain]")
+foreach ($Tool in @("gcc", "g++", "make", "gprof", "objdump")) {
+    $Command = Get-Command $Tool -ErrorAction SilentlyContinue
+    if ($Command) {
+        $Version = & $Command.Source --version 2>&1 | Select-Object -First 1
+        $Lines.Add("$Tool=$Version")
+    } else {
+        $Lines.Add("$Tool=not-installed")
+    }
+}
+
+$Lines | Set-Content -Encoding UTF8 $OutputPath
+Write-Host "Environment evidence written to $OutputPath"
+
