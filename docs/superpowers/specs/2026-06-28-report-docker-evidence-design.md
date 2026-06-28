@@ -72,6 +72,27 @@ The student will not need to screenshot hundreds of repeated rows. One clear sta
 
 The completed Windows result is copied from the NTFS experiment clone into the main repository. WSL2 and Docker raw files are preserved in their environment directories. The analysis script validates at least ten successful rows per configuration, verifies one checksum per comparison group, calculates medians and variability, and generates combined tables and charts. Those processed artifacts feed the report.
 
+```text
+Frozen C++ source and experiment configuration
+                    |
+       +------------+------------+
+       |            |            |
+ Native Windows    WSL2       Docker Desktop
+ MSYS2/GCC       Linux GCC    Ubuntu container
+       |            |            |
+  260 CSV rows  260 CSV rows 260 CSV rows
+       |            |            |
+       +------------+------------+
+                    |
+        checksum and row validation
+                    |
+          combined statistical analysis
+                    |
+          tables, charts, and report
+```
+
+Docker is therefore a measured third branch, not merely a packaging step. Its raw output belongs in `results/raw/docker/`, its environment capture belongs in `evidence/docker/`, and its rows participate in the same combined comparisons as Windows and WSL2.
+
 ## 7. Verification
 
 Completion requires:
