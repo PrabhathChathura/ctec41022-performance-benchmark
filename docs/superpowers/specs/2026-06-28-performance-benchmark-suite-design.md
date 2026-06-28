@@ -83,7 +83,7 @@ new assignment/
 └── docs/superpowers/specs/
 ```
 
-Directories for generated results and evidence will contain short instructions or placeholders but not fabricated measurements.
+Directories for generated results and evidence will contain short instructions explaining the expected artifacts, but no fabricated measurements.
 
 ## 5. Program Interface and Components
 
@@ -115,8 +115,8 @@ Values above 100% are valid for multithreaded execution. Peak memory will be col
 
 Count prime numbers in a configurable integer range.
 
-- Baseline: trial division using all candidate divisors required by the simple implementation.
-- Optimized: stop at the square root and skip impossible even divisors.
+- Baseline: for each candidate, test every integer divisor from 2 through `floor(sqrt(candidate))`.
+- Optimized: handle divisibility by 2 and 3 directly, then test only divisors of the form `6k ± 1` through the square root.
 - Parallel mode: distribute independent candidate checks using an OpenMP reduction.
 - Correctness: prime count and checksum must match across implementations, builds, thread counts, and environments.
 
@@ -138,11 +138,11 @@ The matrix will be large enough to exceed CPU cache while remaining safe within 
 Generate, write, read, and verify fixed-size deterministic binary records.
 
 - Baseline: perform one-record read/write operations.
-- Optimized: process approximately 1 MiB chunks using a reusable buffer.
+- Optimized: process 1 MiB (1,048,576-byte) chunks using a reusable buffer.
 - Metrics: write time, read time, total time, bytes processed, and MiB/s.
 - Correctness: record count and content checksum must match the generated dataset.
 
-Timed files will live on each environment's native filesystem: NTFS for Windows, the WSL ext4 virtual disk for WSL2, and the container writable filesystem for Docker. Timed Docker files will not use a Windows bind mount. Temporary files will use unique names and be deleted after successful verification.
+Timed files will live on each environment's native filesystem: NTFS for Windows, the WSL ext4 virtual disk for WSL2, and the container writable filesystem for Docker. Timed Docker files will not use a Windows bind mount. Temporary files will use unique names and be deleted after each validation attempt.
 
 ### 6.4 Mixed Workload
 
@@ -155,7 +155,7 @@ Run a deterministic data-processing pipeline:
 5. write a compact summary;
 6. produce a checksum.
 
-The optimized implementation will reuse buffers, reserve known vector capacity, and avoid repeated work identified during profiling. The baseline and optimized versions must perform the same logical operations and produce identical results.
+The baseline will use straightforward vector growth and temporary intermediate buffers. The optimized implementation will reserve known vector capacity, reuse buffers, and remove repeated work confirmed by profiling. Both versions must perform the same logical operations and produce identical results.
 
 ## 7. Builds and Optimization Matrix
 
@@ -166,7 +166,7 @@ The normal measurement builds will be:
 | O0 | `-O0 -fopenmp` | Compiler-unoptimized comparison |
 | O3 | `-O3 -fopenmp` | Compiler-optimized comparison |
 
-The executable will select one or six threads at runtime. CPU and memory workloads will run both modes. I/O will remain single-threaded because concurrent disk access would change the workload rather than provide a clean threading comparison. Mixed-workload parallelization will be used only where it preserves identical semantics without adding complex coordination.
+The executable will select one or six threads at runtime. CPU and memory workloads will run both modes. I/O and mixed workloads will remain single-threaded because concurrency would change those workloads and add coordination without improving the required comparison.
 
 Profiling will use separate instrumented builds:
 
@@ -221,7 +221,7 @@ For every official configuration:
 2. run ten recorded repetitions;
 3. verify the checksum after every run;
 4. stop the configuration if validation fails;
-5. append successful observations to a raw CSV file without editing earlier rows.
+5. append every attempt with an explicit status to a new session-specific raw CSV file; analysis includes only `ok` rows.
 
 The scripts will run configuration groups consistently and allow a short cooldown between CPU-heavy groups.
 
@@ -243,7 +243,7 @@ environment characterization
 The normalized result fields will include:
 
 ```text
-timestamp_utc,source_revision,environment,os,compiler,
+run_id,timestamp_utc,source_revision,environment,os,compiler,
 workload,implementation,optimization_level,threads,input_size,seed,
 repetition,wall_time_seconds,cpu_time_seconds,cpu_utilization_percent,
 bytes_processed,throughput_mib_per_second,checksum,status
@@ -272,7 +272,7 @@ No optimization will be claimed unless normal-build measurements quantify it.
 
 ## 12. Analysis Method
 
-The analysis script will use Python's standard `csv` and `statistics` modules. Plotting may use Matplotlib from WSL, but the benchmark environments do not depend on Python.
+The analysis script will use Python's `csv` and `statistics` modules plus Matplotlib in WSL. The benchmark executable and measurement environments do not depend on Python.
 
 For each configuration, it will report:
 
@@ -299,8 +299,9 @@ Native Windows is the reference for overall environment overhead. WSL2 is the re
 
 - Invalid workload names, sizes, thread counts, seeds, paths, or output settings produce a clear error and non-zero exit status.
 - Allocation, file-open, read, write, and verification failures produce non-zero status.
-- Failed or checksum-mismatched runs are not included as successful timing observations.
-- Raw CSV files are append-only during collection and are never overwritten by analysis.
+- Failed or checksum-mismatched attempts are retained with a failure status but excluded from statistics.
+- Each official session receives a unique `run_id` and a new raw CSV file. Collection refuses to overwrite an existing session file.
+- Raw CSV files are append-only within a session and are never overwritten by analysis.
 - Result and temporary paths are distinct.
 - Temporary names include environment, process, and repetition identifiers.
 - Cleanup removes only files created by the current benchmark run.
