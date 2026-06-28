@@ -4,14 +4,18 @@ COMMON_FLAGS := -std=c++17 -Wall -Wextra -Wpedantic -fopenmp -Iinclude -DSOURCE_
 SOURCES := src/main.cpp src/cpu.cpp src/memory.cpp src/io.cpp src/mixed.cpp
 WORKLOAD_SOURCES := src/cpu.cpp src/memory.cpp src/io.cpp src/mixed.cpp
 
-.PHONY: all help o0 o3 profile valgrind-build smoke clean
+.PHONY: all help o0 o1 o2 o3 profile valgrind-build smoke clean
 
 all: o3
 
 help:
-	@echo "Targets: o0 o3 profile valgrind-build smoke clean"
+	@echo "Targets: o0 o1 o2 o3 profile valgrind-build smoke clean"
 
 o0: build/o0/benchmark
+
+o1: build/o1/benchmark
+
+o2: build/o2/benchmark
 
 o3: build/o3/benchmark
 
@@ -22,6 +26,14 @@ valgrind-build: build/valgrind/benchmark
 build/o0/benchmark: $(SOURCES) include/benchmark.hpp include/workloads.hpp
 	@mkdir -p $(@D)
 	$(CXX) $(COMMON_FLAGS) -O0 -DOPTIMIZATION_LABEL=\"O0\" $(SOURCES) -o $@
+
+build/o1/benchmark: $(SOURCES) include/benchmark.hpp include/workloads.hpp
+	@mkdir -p $(@D)
+	$(CXX) $(COMMON_FLAGS) -O1 -DOPTIMIZATION_LABEL=\"O1\" $(SOURCES) -o $@
+
+build/o2/benchmark: $(SOURCES) include/benchmark.hpp include/workloads.hpp
+	@mkdir -p $(@D)
+	$(CXX) $(COMMON_FLAGS) -O2 -DOPTIMIZATION_LABEL=\"O2\" $(SOURCES) -o $@
 
 build/o3/benchmark: $(SOURCES) include/benchmark.hpp include/workloads.hpp
 	@mkdir -p $(@D)
@@ -51,4 +63,3 @@ smoke: o0 o3 build/o0/smoke_tests build/o3/smoke_tests
 
 clean:
 	rm -rf build tmp/*
-

@@ -167,7 +167,7 @@ Commit: `feat: automate cross-environment benchmark runs`
 
 ## Task 10: Add Profiling Workflows
 
-Add documented commands and thin scripts for GNU `time -v`, `gprof`, Valgrind, and Windows Resource Monitor evidence. Keep profiler outputs outside normal timing CSV files.
+Add documented commands and thin scripts for GNU `time -v`, `gprof`, Valgrind Cachegrind, `objdump`, GNU `size`, and Windows Resource Monitor evidence. Add a focused CPU-only O0/O1/O2/O3 sweep. Keep profiler outputs outside normal timing CSV files.
 
 Verification:
 

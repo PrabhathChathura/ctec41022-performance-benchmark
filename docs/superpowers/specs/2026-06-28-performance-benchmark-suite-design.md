@@ -20,6 +20,7 @@ The completed submission will:
 
 - implement all four required workload categories;
 - compare `-O0` with `-O3` builds;
+- run a supplementary CPU-only `-O0/-O1/-O2/-O3` compiler-level sweep aligned with the lecture material;
 - compare single-threaded with six-thread OpenMP execution where applicable;
 - use at least two profiling or performance-analysis tools;
 - run the same inputs and repetitions in all three environments;
@@ -164,6 +165,8 @@ The normal measurement builds will be:
 | Build | Compiler flags | Purpose |
 | --- | --- | --- |
 | O0 | `-O0 -fopenmp` | Compiler-unoptimized comparison |
+| O1 | `-O1 -fopenmp` | Supplementary CPU compiler-level sweep |
+| O2 | `-O2 -fopenmp` | Supplementary CPU compiler-level sweep |
 | O3 | `-O3 -fopenmp` | Compiler-optimized comparison |
 
 The executable will select one or six threads at runtime. CPU and memory workloads will run both modes. I/O and mixed workloads will remain single-threaded because concurrency would change those workloads and add coordination without improving the required comparison.
@@ -173,7 +176,7 @@ Profiling will use separate instrumented builds:
 - `-O2 -g -pg -fopenmp` for `gprof`;
 - `-O1 -g -fno-omit-frame-pointer` for Valgrind.
 
-Instrumented build timings will not be mixed with normal benchmark timings.
+The complete workload matrix uses O0 and O3. O1 and O2 are limited to a focused CPU experiment so compiler-level effects are visible without multiplying every configuration. Instrumented build timings will not be mixed with normal benchmark timings. Official cross-environment builds will not use `-march=native`, because it would weaken portability and compiler comparability.
 
 ## 8. Environment Setup and Characterization
 
@@ -258,7 +261,7 @@ The required profiling evidence will use at least:
 - GNU `time -v` for elapsed time, CPU usage, and peak resident memory on Linux;
 - `gprof` for function-level CPU hotspot evidence.
 
-Valgrind will provide supporting memory/allocation evidence. Windows Resource Monitor or Task Manager will provide native Windows screenshots. `perf` is optional because WSL2 access to performance counters may be unavailable or require disproportionate setup.
+Valgrind Cachegrind will compare cache references and misses for column-major versus row-major traversal. `objdump` and GNU `size` will compare O0/O3 assembly and binary size. Windows Resource Monitor or Task Manager will provide native Windows screenshots. `perf` is optional because WSL2 access to performance counters may be unavailable or require disproportionate setup.
 
 Profiling occurs before targeted optimization. The report will connect each chosen optimization to observed evidence. Candidate changes are deliberately limited to:
 
