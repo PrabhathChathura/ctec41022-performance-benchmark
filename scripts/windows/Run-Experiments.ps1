@@ -6,10 +6,11 @@ param(
 
 $ErrorActionPreference = "Stop"
 $UcrtBin = Join-Path $MsysRoot "ucrt64\bin"
+$MsysBin = Join-Path $MsysRoot "usr\bin"
 if (-not (Test-Path $UcrtBin)) {
     throw "MSYS2 UCRT64 tools were not found at $UcrtBin"
 }
-$env:Path = "$UcrtBin;$env:Path"
+$env:Path = "$UcrtBin;$MsysBin;$env:Path"
 $Root = (Resolve-Path (Join-Path $PSScriptRoot "../..")).ProviderPath
 if ($Root.StartsWith("\\wsl")) {
     throw "Native Windows experiments must run from an NTFS copy of this repository, not a WSL UNC path"

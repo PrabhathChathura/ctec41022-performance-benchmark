@@ -5,8 +5,9 @@ param(
 
 $ErrorActionPreference = "Stop"
 $UcrtBin = Join-Path $MsysRoot "ucrt64\bin"
+$MsysBin = Join-Path $MsysRoot "usr\bin"
 if (Test-Path $UcrtBin) {
-    $env:Path = "$UcrtBin;$env:Path"
+    $env:Path = "$UcrtBin;$MsysBin;$env:Path"
 }
 $Root = (Resolve-Path (Join-Path $PSScriptRoot "../..")).ProviderPath
 if (-not $OutputPath) {
