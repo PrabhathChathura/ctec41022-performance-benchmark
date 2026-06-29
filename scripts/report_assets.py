@@ -7,7 +7,7 @@ import csv
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+from matplotlib.patches import FancyBboxPatch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,68 +34,6 @@ def save(name: str) -> None:
     plt.tight_layout()
     plt.savefig(OUTPUT / name, dpi=180, bbox_inches="tight")
     plt.close()
-
-
-def environment_flow() -> None:
-    fig, ax = plt.subplots(figsize=(12, 5.2))
-    ax.set_xlim(0, 12)
-    ax.set_ylim(0, 6)
-    ax.axis("off")
-
-    def box(x: float, y: float, width: float, height: float, text: str, color: str) -> None:
-        patch = FancyBboxPatch(
-            (x, y), width, height, boxstyle="round,pad=0.08", facecolor=color,
-            edgecolor="#333333", linewidth=1.2,
-        )
-        ax.add_patch(patch)
-        ax.text(x + width / 2, y + height / 2, text, ha="center", va="center", fontsize=10)
-
-    def arrow(x1: float, y1: float, x2: float, y2: float) -> None:
-        ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=14,
-                                     color="#555555", linewidth=1.3))
-
-    box(4.2, 4.8, 3.6, 0.8, "Frozen C++17 source\nrevision 2139dc4", "#D9EAF7")
-    positions = [(0.5, "Native Windows\nMSYS2 GCC 16.1", "windows"),
-                 (4.4, "Ubuntu on WSL2\nGCC 13.3", "wsl2"),
-                 (8.3, "Docker Ubuntu 24.04\nGCC 13.3", "docker")]
-    for x, label, env in positions:
-        box(x, 2.8, 3.2, 1.0, label, COLORS[env] + "55")
-        arrow(6.0, 4.8, x + 1.6, 3.8)
-        box(x + 0.3, 1.4, 2.6, 0.7, "260 official rows\n+ checksums", "#F2F2F2")
-        arrow(x + 1.6, 2.8, x + 1.6, 2.1)
-        arrow(x + 1.6, 1.4, 6.0, 0.9)
-    box(4.2, 0.2, 3.6, 0.7, "Validation → medians → charts → Word report", "#FFF2CC")
-    ax.set_title("Three-environment measurement and reporting flow", fontsize=14, fontweight="bold")
-    save("environment-flow.png")
-
-
-def optimization_map() -> None:
-    fig, ax = plt.subplots(figsize=(12, 6.3))
-    ax.axis("off")
-    headers = ["Workload", "Baseline bottleneck", "Applied optimization", "Measured O3 benefit"]
-    x_positions = [0.02, 0.22, 0.49, 0.78]
-    widths = [0.17, 0.24, 0.26, 0.20]
-    for x, width, header in zip(x_positions, widths, headers):
-        ax.add_patch(FancyBboxPatch((x, 0.86), width, 0.1, boxstyle="round,pad=0.01",
-                                    transform=ax.transAxes, facecolor="#D9EAF7", edgecolor="#555555"))
-        ax.text(x + width / 2, 0.91, header, transform=ax.transAxes, ha="center", va="center",
-                fontsize=10, fontweight="bold")
-
-    rows = [
-        ("CPU", "Too many divisor tests", "Test only 6k ± 1 candidates", "2.37×–3.12×"),
-        ("Memory", "Column-major access", "Row-major cache locality", "27.85×–46.83×"),
-        ("File I/O", "One record per operation", "Reusable 1 MiB chunks", "2.37×–5.17×"),
-        ("Mixed", "Growth, copies, linear search", "Reserve, reuse, binary search", "1.18×–1.93×"),
-    ]
-    y_values = [0.68, 0.49, 0.30, 0.11]
-    for y, row in zip(y_values, rows):
-        for x, width, value in zip(x_positions, widths, row):
-            ax.add_patch(FancyBboxPatch((x, y), width, 0.13, boxstyle="round,pad=0.01",
-                                        transform=ax.transAxes, facecolor="#F8F8F8", edgecolor="#999999"))
-            ax.text(x + width / 2, y + 0.065, value, transform=ax.transAxes, ha="center", va="center",
-                    fontsize=9, wrap=True)
-    ax.set_title("Profiling-led optimization map", fontsize=14, fontweight="bold")
-    save("optimization-map.png")
 
 
 def environment_comparison(rows: list[dict[str, str]]) -> None:
@@ -190,8 +128,6 @@ def screenshot_placeholder() -> None:
 def main() -> None:
     OUTPUT.mkdir(parents=True, exist_ok=True)
     rows = load_rows()
-    environment_flow()
-    optimization_map()
     environment_comparison(rows)
     optimization_speedups(rows)
     parallel_speedups(rows)

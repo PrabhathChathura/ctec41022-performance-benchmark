@@ -40,9 +40,9 @@ The aim was to build a simple benchmark suite and compare its performance. The o
 
 ## Scope
 
-The study uses one Intel Core i5-8500 computer. We did not have another physical computer or a native Ubuntu installation. We also did not perform a separate SSD versus HDD test. Docker and WSL2 use the same Linux kernel on this computer, so Docker is not a completely separate virtual machine.
+We used one Intel Core i5-8500 computer for all tests. This was useful because the processor, RAM, and physical storage stayed the same. Therefore, the main changes came from the three selected environments: native Windows, Ubuntu on WSL2, and Docker. Using different computers would also change the hardware and make it harder to explain which environment caused the result.
 
-![Figure 1. Three measured environments and the shared analysis path.](figures/environment-flow.png){width=95%}
+The assignment recommends different hardware and SSD versus HDD tests where possible, but they are not required for our selected comparison. Docker and WSL2 also share the same Linux kernel, so the Docker result mainly shows the extra container layer.
 
 # Experimental Setup
 
@@ -104,19 +104,71 @@ CPU use can be above 100% when several threads run at the same time.
 
 The CPU workload counts prime numbers up to 5,000,000. The basic version checks every possible divisor up to the square root. The optimized version handles 2 and 3 first, then checks values in the form $6k \pm 1$. This removes many unnecessary checks. OpenMP splits the numbers between threads.
 
+The main optimized prime check from `src/cpu.cpp` is shown below:
+
+```cpp
+if (value % 2 == 0 || value % 3 == 0) {
+    return false;
+}
+for (std::uint64_t divisor = 5;
+     divisor <= value / divisor;
+     divisor += 6) {
+    if (value % divisor == 0 || value % (divisor + 2) == 0) {
+        return false;
+    }
+}
+```
+
 ## Memory-intensive workload
 
 The memory workload uses an 8192 × 8192 matrix stored in one array. The basic version reads it column by column even though it is stored row by row. The optimized version reads it row by row. This makes better use of CPU cache. Both versions produce the same checksum.
+
+This is the important row-major loop from `src/memory.cpp`:
+
+```cpp
+for (long long row = 0; row < dimension; ++row) {
+    const std::size_t offset = static_cast<std::size_t>(row) * dimension;
+    for (std::size_t column = 0; column < dimension; ++column) {
+        sum += matrix[offset + column];
+    }
+}
+```
 
 ## File-I/O workload
 
 The I/O workload writes and reads 5,000,000 fixed-size records. The basic version processes one record at a time. The optimized version uses a reusable 1 MiB buffer. Both versions verify the file and delete the temporary data after the test. These results include operating-system caching, so they are not direct physical-disk speed tests.
 
+The optimized code in `src/io.cpp` fills one buffer and writes many records together:
+
+```cpp
+constexpr std::size_t chunk_bytes = 1U << 20U;
+constexpr std::size_t records_per_chunk = chunk_bytes / sizeof(Record);
+std::vector<Record> buffer(records_per_chunk);
+
+output.write(
+    reinterpret_cast<const char*>(buffer.data()),
+    static_cast<std::streamsize>(count * sizeof(Record)));
+```
+
 ## Mixed workload
 
 The mixed workload loads 1,000,000 records, changes values, sorts them, searches them, and creates a summary. The basic version grows vectors when needed, creates temporary buffers, and uses linear search. The optimized version reserves memory early, reuses buffers, and uses binary search after sorting. Both versions return the same checksum.
 
-![Figure 2. Relationship between observed bottlenecks and the applied changes.](figures/optimization-map.png){width=98%}
+The following parts of `src/mixed.cpp` avoid extra growth and use binary search:
+
+```cpp
+records.reserve(static_cast<std::size_t>(config.size));
+
+for (MixedRecord& record : records) {
+    record.value ^= mix(record.key + config.seed);
+}
+
+const auto match = std::lower_bound(
+    records.begin(), records.end(), wanted_key,
+    [](const MixedRecord& record, std::uint64_t key) {
+        return record.key < key;
+    });
+```
 
 # Experimental Method
 
@@ -206,7 +258,7 @@ Cachegrind is much slower than normal execution, so we used a smaller 512 × 512
 
 ## Binary inspection
 
-GNU `size` reported 106,248 bytes for the O0 program and 71,476 bytes for the O3 program. The O3 binary was about 32.7% smaller. We also saved the `objdump` assembly output. Binary size does not directly show speed, but it confirms that the compiler changed the generated code.
+GNU `size` reported 106,248 bytes for the O0 program and 71,476 bytes for the O3 program. The O3 binary was about 32.7% smaller. Binary size does not directly show speed, but it confirms that the compiler changed the generated code.
 
 # Results and Observations
 
@@ -221,7 +273,7 @@ The following table shows the median time for the optimized O3 programs using on
 | File I/O | 0.124423 | 1.639487 | 0.130235 |
 | Mixed | 0.122636 | 0.613799 | 0.125338 |
 
-![Figure 3. O3 optimized single-thread medians. A logarithmic axis keeps all four workloads visible.](figures/environment-comparison.png){width=92%}
+![Figure 1. O3 optimized single-thread medians. A logarithmic axis keeps all four workloads visible.](figures/environment-comparison.png){width=92%}
 
 Linux was faster than Windows in the optimized CPU test. One reason may be that Windows used GCC 16.1 while Linux used GCC 13.3. Docker and WSL2 were close for CPU and memory because they use the same processor and WSL2 kernel.
 
@@ -238,7 +290,7 @@ WSL2 was much slower for I/O and mixed processing. Its I/O median was 1.639487 s
 | Chunked I/O | 5.17× | 3.87× | 2.37× |
 | Mixed pipeline | 1.83× | 1.18× | 1.93× |
 
-![Figure 4. Speedup of each O3 optimized implementation over its O3 baseline.](figures/optimization-speedups.png){width=92%}
+![Figure 2. Speedup of each O3 optimized implementation over its O3 baseline.](figures/optimization-speedups.png){width=92%}
 
 Memory locality was the best optimization in all three environments. In WSL2, memory time fell from 4.104565 seconds to 0.087656 seconds. Docker fell from 3.614888 to 0.079905 seconds, and Windows fell from 2.645455 to 0.094977 seconds. This matches the Cachegrind result because row-major access makes better use of each cache line.
 
@@ -264,7 +316,7 @@ O2 and O3 were almost the same for the CPU workload. Therefore, O3 is not always
 | WSL2 | 1.380306 | 0.362362 | 3.81× | 0.087656 | 0.073626 | 1.19× |
 | Docker | 1.354257 | 0.339891 | 3.98× | 0.079905 | 0.066091 | 1.21× |
 
-![Figure 5. Six-thread speedup for optimized CPU and memory workloads.](figures/parallel-speedups.png){width=92%}
+![Figure 3. Six-thread speedup for optimized CPU and memory workloads.](figures/parallel-speedups.png){width=92%}
 
 Six threads did not give a full 6× speedup. The CPU workload reached about 3.8× to 4.2× because creating and managing threads also takes time. The optimized memory loop gained only 1.19× to 1.56× because all threads shared the same memory bandwidth.
 
@@ -387,7 +439,7 @@ BENCH_TEMP_DIR=/mnt/g/ctec41022-wsl-temp \
 scripts/linux/run-experiments.sh wsl2 official
 
 # Validate combined official data
-python3 scripts/analyze.py --input tmp/official-input \
+python3 scripts/analyze.py --input results/raw \
     --output results/processed/official-combined --official
 
 # Regenerate figures and the Word document

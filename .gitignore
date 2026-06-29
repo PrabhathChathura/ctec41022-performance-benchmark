@@ -5,4 +5,4 @@ callgrind.out.*
 *.prof
 __pycache__/
 *.pyc
-
+~$*.docx
