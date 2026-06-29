@@ -49,31 +49,31 @@ DOCKER_HOST=unix:///run/ctec-docker.sock \
 
 Replace **SCREENSHOT 03**.
 
-## 04 – Native Windows execution
+## 04 – Native Windows results
 
 Open Windows PowerShell and run:
 
 ```powershell
 cd G:\ctec41022-benchmark
 $env:Path = "G:\msys64\ucrt64\bin;G:\msys64\usr\bin;$env:Path"
-mingw32-make smoke
 Write-Host "Official CSV lines: $((Get-Content .\results\raw\windows\official-windows-20260628T102608Z.csv).Count)"
+Get-Content .\results\raw\windows\official-windows-20260628T102608Z.csv -First 2
 Get-Content .\results\raw\windows\official-windows-20260628T102608Z.csv -Tail 3
 ```
 
-The image should show `smoke tests passed`, 261 CSV lines, and the final `status=ok` rows. Replace **SCREENSHOT 04**.
+The image should show 261 CSV lines, environment `windows`, and final `ok` rows. Replace **SCREENSHOT 04**.
 
-## 05 – WSL2 execution
+## 05 – WSL2 results
 
 ```bash
 cd "/home/prabhath/works/ctec41022-performance-benchmark"
-make smoke
 printf 'Official CSV lines: '
 wc -l < results/raw/wsl2/official-wsl2-20260628T100303Z.csv
+sed -n '1,2p' results/raw/wsl2/official-wsl2-20260628T100303Z.csv
 tail -n 3 results/raw/wsl2/official-wsl2-20260628T100303Z.csv
 ```
 
-The image should show both smoke tests passing, 261 lines, and final successful rows. Replace **SCREENSHOT 05**.
+The image should show 261 lines, environment `wsl2`, and final successful rows. Replace **SCREENSHOT 05**.
 
 ## 06 – Docker execution
 

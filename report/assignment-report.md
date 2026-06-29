@@ -82,7 +82,7 @@ Windows used MSYS2 with GCC. WSL2 used Ubuntu 24.04. Docker Desktop had a damage
 
 ![Replace with Screenshot 03.](figures/screenshot-placeholder.png){width=78%}
 
-The exact commands for these screenshots are listed in `report/SCREENSHOT-GUIDE.md` and Appendix A.
+The exact commands for these screenshots are listed in `report/SCREENSHOT-GUIDE.md`.
 
 # Benchmark Design
 
@@ -104,71 +104,25 @@ CPU use can be above 100% when several threads run at the same time.
 
 The CPU workload counts prime numbers up to 5,000,000. The basic version checks every possible divisor up to the square root. The optimized version handles 2 and 3 first, then checks values in the form $6k \pm 1$. This removes many unnecessary checks. OpenMP splits the numbers between threads.
 
-The main optimized prime check from `src/cpu.cpp` is shown below:
-
-```cpp
-if (value % 2 == 0 || value % 3 == 0) {
-    return false;
-}
-for (std::uint64_t divisor = 5;
-     divisor <= value / divisor;
-     divisor += 6) {
-    if (value % divisor == 0 || value % (divisor + 2) == 0) {
-        return false;
-    }
-}
-```
+This workload was implemented in `src/cpu.cpp`.
 
 ## Memory-intensive workload
 
 The memory workload uses an 8192 × 8192 matrix stored in one array. The basic version reads it column by column even though it is stored row by row. The optimized version reads it row by row. This makes better use of CPU cache. Both versions produce the same checksum.
 
-This is the important row-major loop from `src/memory.cpp`:
-
-```cpp
-for (long long row = 0; row < dimension; ++row) {
-    const std::size_t offset = static_cast<std::size_t>(row) * dimension;
-    for (std::size_t column = 0; column < dimension; ++column) {
-        sum += matrix[offset + column];
-    }
-}
-```
+This workload was implemented in `src/memory.cpp`.
 
 ## File-I/O workload
 
 The I/O workload writes and reads 5,000,000 fixed-size records. The basic version processes one record at a time. The optimized version uses a reusable 1 MiB buffer. Both versions verify the file and delete the temporary data after the test. These results include operating-system caching, so they are not direct physical-disk speed tests.
 
-The optimized code in `src/io.cpp` fills one buffer and writes many records together:
-
-```cpp
-constexpr std::size_t chunk_bytes = 1U << 20U;
-constexpr std::size_t records_per_chunk = chunk_bytes / sizeof(Record);
-std::vector<Record> buffer(records_per_chunk);
-
-output.write(
-    reinterpret_cast<const char*>(buffer.data()),
-    static_cast<std::streamsize>(count * sizeof(Record)));
-```
+This workload was implemented in `src/io.cpp`.
 
 ## Mixed workload
 
 The mixed workload loads 1,000,000 records, changes values, sorts them, searches them, and creates a summary. The basic version grows vectors when needed, creates temporary buffers, and uses linear search. The optimized version reserves memory early, reuses buffers, and uses binary search after sorting. Both versions return the same checksum.
 
-The following parts of `src/mixed.cpp` avoid extra growth and use binary search:
-
-```cpp
-records.reserve(static_cast<std::size_t>(config.size));
-
-for (MixedRecord& record : records) {
-    record.value ^= mix(record.key + config.seed);
-}
-
-const auto match = std::lower_bound(
-    records.begin(), records.end(), wanted_key,
-    [](const MixedRecord& record, std::uint64_t key) {
-        return record.key < key;
-    });
-```
+This workload was implemented in `src/mixed.cpp`.
 
 # Experimental Method
 
@@ -187,18 +141,35 @@ We compared `-O0` and `-O3` for all workloads. CPU and memory were tested with o
 
 We did not use `-march=native` because we wanted the same build settings in all environments.
 
+## Main commands used
+
+The Makefile and experiment scripts generated the compiler and profiling commands. The main commands followed the same style used in the lectures:
+
+```bash
+# Build normal versions
+make o0 o1 o2 o3
+
+# Run the same experiment automatically in one environment
+scripts/linux/run-experiments.sh wsl2 official
+
+# Measure time and memory
+/usr/bin/time -v ./build/o3/benchmark [benchmark options]
+
+# Create and read a gprof profile
+make profile
+gprof ./build/profile/benchmark gmon.out
+
+# Check cache behaviour
+valgrind --tool=cachegrind ./build/valgrind/benchmark [benchmark options]
+```
+
+Windows used the matching PowerShell experiment script, and Docker used `scripts/linux/run-docker.sh`.
+
 ## Calibration and controls
 
 We first used small pilot tests. We then increased the sizes until the results were easy to measure but did not take too long. The final sizes and seed 41022 were saved in `config/experiment.conf` and were not changed between environments.
 
-Every official configuration followed the same sequence:
-
-1. build O0, O1, O2, and O3;
-2. run the smoke tests;
-3. run two warm-ups;
-4. record ten test runs;
-5. check the checksum after each run;
-6. save the results in a new CSV file.
+The experiment scripts handled the full process automatically. For each configuration, they performed two warm-up runs and ten recorded runs. They also checked the checksum and saved each result in a CSV file. Only the ten recorded runs were used in the analysis.
 
 The three official files contain 261 lines each: one header and 260 data rows. Combined analysis validated 780 successful data rows and 78 unique configurations.
 
@@ -218,15 +189,15 @@ $$
 
 A negative overhead means that the compared environment was faster in that test. This can happen because the Windows and Linux compilers were different, so it does not mean virtualization always improves performance.
 
-**SCREENSHOT 04 – Native Windows smoke test and official CSV completion evidence**
+**SCREENSHOT 04 – Native Windows official result evidence**
 
 ![Replace with Screenshot 04.](figures/screenshot-placeholder.png){width=78%}
 
-**SCREENSHOT 05 – WSL2 smoke test and official CSV completion evidence**
+**SCREENSHOT 05 – WSL2 official result evidence**
 
 ![Replace with Screenshot 05.](figures/screenshot-placeholder.png){width=78%}
 
-**SCREENSHOT 06 – Docker image/build and official CSV completion evidence**
+**SCREENSHOT 06 – Docker official result evidence**
 
 ![Replace with Screenshot 06.](figures/screenshot-placeholder.png){width=78%}
 
@@ -372,7 +343,7 @@ This experiment also had limits. Docker and WSL2 shared the same kernel, Windows
 
 # AI Use Declaration
 
-OpenAI Codex was used to help organize the project, draft some code and scripts, solve setup problems, and prepare the first report draft. We checked the work by compiling the program, running smoke tests, comparing checksums, keeping all raw CSV results, and checking the report values against the generated summaries. The final work was reviewed and remains our responsibility.
+OpenAI Codex was used to help organize the project, draft some code and scripts, solve setup problems, and prepare the first report draft. We checked the work by compiling the program, comparing checksums, keeping all raw CSV results, and checking the report values against the generated summaries. The final work was reviewed and remains our responsibility.
 
 # References
 
@@ -383,80 +354,3 @@ OpenAI Codex was used to help organize the project, draft some code and scripts,
 5. Microsoft, “Comparing WSL versions,” *Microsoft Learn*. <https://learn.microsoft.com/windows/wsl/compare-versions> (accessed 28 June 2026).
 6. Docker, “Resource constraints,” *Docker Engine Documentation*. <https://docs.docker.com/engine/containers/resource_constraints/> (accessed 28 June 2026).
 7. OpenMP Architecture Review Board, “OpenMP API Specifications.” <https://www.openmp.org/specifications/> (accessed 28 June 2026).
-
-# Appendix A – Screenshot Commands
-
-The complete capture order, expected output, and paste location are in `report/SCREENSHOT-GUIDE.md`. The following commands are the short reference.
-
-## Windows PowerShell
-
-```powershell
-cd G:\ctec41022-benchmark
-Get-Content .\evidence\windows\environment.txt
-$env:Path = "G:\msys64\ucrt64\bin;G:\msys64\usr\bin;$env:Path"
-mingw32-make smoke
-(Get-Content .\results\raw\windows\official-windows-20260628T102608Z.csv).Count
-Get-Content .\results\raw\windows\official-windows-20260628T102608Z.csv -Tail 5
-```
-
-## WSL2 terminal
-
-```bash
-cd "/home/prabhath/works/ctec41022-performance-benchmark"
-sed -n '1,90p' evidence/wsl2/environment.txt
-make smoke
-wc -l results/raw/wsl2/official-wsl2-20260628T100303Z.csv
-tail -n 5 results/raw/wsl2/official-wsl2-20260628T100303Z.csv
-```
-
-## Docker evidence
-
-```bash
-cd "/home/prabhath/works/ctec41022-performance-benchmark"
-sed -n '1,110p' evidence/docker/environment.txt
-wc -l results/raw/docker/official-docker-20260628T141932Z.csv
-tail -n 5 results/raw/docker/official-docker-20260628T141932Z.csv
-```
-
-## Profiling evidence
-
-```bash
-cd "/home/prabhath/works/ctec41022-performance-benchmark"
-sed -n '1,35p' evidence/wsl2/profiling-20260628T094613Z/time-cpu.txt
-sed -n '1,22p' evidence/wsl2/profiling-20260628T094613Z/gprof-cpu.txt
-rg 'PROGRAM TOTALS' evidence/wsl2/profiling-20260628T094613Z/cachegrind-*.txt
-```
-
-# Appendix B – Reproduction Commands
-
-```bash
-# Build and verify locally
-make REVISION=2139dc4 clean o0 o1 o2 o3 smoke
-
-# Official WSL2 run; temporary files were deliberately placed on G:
-ALLOW_LOW_DISK=1 \
-BENCH_TEMP_DIR=/mnt/g/ctec41022-wsl-temp \
-scripts/linux/run-experiments.sh wsl2 official
-
-# Validate combined official data
-python3 scripts/analyze.py --input results/raw \
-    --output results/processed/official-combined --official
-
-# Regenerate figures and the Word document
-python3 scripts/report_assets.py
-PANDOC_BIN=/mnt/g/pandoc/pandoc-3.10/bin/pandoc scripts/build-report.sh
-```
-
-# Appendix C – Submitted Evidence Map
-
-| Evidence | Repository location |
-|---|---|
-| Windows official raw data | `results/raw/windows/official-windows-20260628T102608Z.csv` |
-| WSL2 official raw data | `results/raw/wsl2/official-wsl2-20260628T100303Z.csv` |
-| Docker official raw data | `results/raw/docker/official-docker-20260628T141932Z.csv` |
-| Combined summary | `results/processed/official-combined/summary.csv` |
-| Calculated comparisons | `results/processed/official-combined/comparisons.csv` |
-| Environment captures | `evidence/windows`, `evidence/wsl2`, `evidence/docker` |
-| Profiling evidence | `evidence/wsl2/profiling-20260628T094613Z` |
-| Source code | `src` and `include` |
-| Experiment scripts | `scripts/linux`, `scripts/windows`, and `scripts/analyze.py` |
