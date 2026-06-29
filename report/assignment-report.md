@@ -402,7 +402,7 @@ Get-Content .\results\raw\windows\official-windows-20260628T102608Z.csv -Tail 5
 ## WSL2 terminal
 
 ```bash
-cd "/home/prabhath/works/new assignment"
+cd "/home/prabhath/works/ctec41022-performance-benchmark"
 sed -n '1,90p' evidence/wsl2/environment.txt
 make smoke
 wc -l results/raw/wsl2/official-wsl2-20260628T100303Z.csv
@@ -412,7 +412,7 @@ tail -n 5 results/raw/wsl2/official-wsl2-20260628T100303Z.csv
 ## Docker evidence
 
 ```bash
-cd "/home/prabhath/works/new assignment"
+cd "/home/prabhath/works/ctec41022-performance-benchmark"
 sed -n '1,110p' evidence/docker/environment.txt
 wc -l results/raw/docker/official-docker-20260628T141932Z.csv
 tail -n 5 results/raw/docker/official-docker-20260628T141932Z.csv
@@ -421,7 +421,7 @@ tail -n 5 results/raw/docker/official-docker-20260628T141932Z.csv
 ## Profiling evidence
 
 ```bash
-cd "/home/prabhath/works/new assignment"
+cd "/home/prabhath/works/ctec41022-performance-benchmark"
 sed -n '1,35p' evidence/wsl2/profiling-20260628T094613Z/time-cpu.txt
 sed -n '1,22p' evidence/wsl2/profiling-20260628T094613Z/gprof-cpu.txt
 rg 'PROGRAM TOTALS' evidence/wsl2/profiling-20260628T094613Z/cachegrind-*.txt

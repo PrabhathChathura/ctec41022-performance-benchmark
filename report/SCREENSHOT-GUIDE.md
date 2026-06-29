@@ -16,7 +16,7 @@ Suggested caption: *Windows Task Manager showing the Intel Core i5-8500 and six 
 Run:
 
 ```bash
-cd "/home/prabhath/works/new assignment"
+cd "/home/prabhath/works/ctec41022-performance-benchmark"
 printf '%s\n' '--- CPU ---'
 lscpu | sed -n '1,25p'
 printf '%s\n' '--- MEMORY ---'
@@ -32,7 +32,7 @@ Capture the complete output and replace **SCREENSHOT 02**.
 The Docker run is already preserved. This command shows its captured limits and toolchain without rerunning it:
 
 ```bash
-cd "/home/prabhath/works/new assignment"
+cd "/home/prabhath/works/ctec41022-performance-benchmark"
 sed -n '1,18p' evidence/docker/environment.txt
 printf '%s\n' '--- MEMORY AND TOOLCHAIN ---'
 sed -n '/\[memory\]/,/\[storage\]/p' evidence/docker/environment.txt
@@ -66,7 +66,7 @@ The image should show `smoke tests passed`, 261 CSV lines, and the final `status
 ## 05 – WSL2 execution
 
 ```bash
-cd "/home/prabhath/works/new assignment"
+cd "/home/prabhath/works/ctec41022-performance-benchmark"
 make smoke
 printf 'Official CSV lines: '
 wc -l < results/raw/wsl2/official-wsl2-20260628T100303Z.csv
@@ -78,7 +78,7 @@ The image should show both smoke tests passing, 261 lines, and final successful 
 ## 06 – Docker execution
 
 ```bash
-cd "/home/prabhath/works/new assignment"
+cd "/home/prabhath/works/ctec41022-performance-benchmark"
 printf 'Official Docker CSV lines: '
 wc -l < results/raw/docker/official-docker-20260628T141932Z.csv
 printf '%s\n' '--- FIRST RESULT ---'
@@ -92,7 +92,7 @@ The image should show 261 lines, environment `docker`, revision `2139dc4`, and `
 ## 07 – GNU time profiling
 
 ```bash
-cd "/home/prabhath/works/new assignment"
+cd "/home/prabhath/works/ctec41022-performance-benchmark"
 sed -n '1,32p' evidence/wsl2/profiling-20260628T094613Z/time-cpu.txt
 ```
 
@@ -101,7 +101,7 @@ Keep elapsed time, CPU percentage, and maximum resident set size visible. Replac
 ## 08 – gprof hotspot
 
 ```bash
-cd "/home/prabhath/works/new assignment"
+cd "/home/prabhath/works/ctec41022-performance-benchmark"
 sed -n '1,22p' evidence/wsl2/profiling-20260628T094613Z/gprof-cpu.txt
 ```
 
@@ -110,7 +110,7 @@ Keep the flat-profile headings and the `bench::run_cpu` 100% row visible. Replac
 ## 09 – Cachegrind comparison
 
 ```bash
-cd "/home/prabhath/works/new assignment"
+cd "/home/prabhath/works/ctec41022-performance-benchmark"
 printf '%s\n' '--- COLUMN-MAJOR BASELINE ---'
 rg 'PROGRAM TOTALS' evidence/wsl2/profiling-20260628T094613Z/cachegrind-baseline.txt
 printf '%s\n' '--- ROW-MAJOR OPTIMIZED ---'
@@ -124,7 +124,7 @@ Replace **SCREENSHOT 09**.
 ## 10 – Final analysis
 
 ```bash
-cd "/home/prabhath/works/new assignment"
+cd "/home/prabhath/works/ctec41022-performance-benchmark"
 printf 'Combined raw rows: '
 awk 'FNR>1 {n++} END {print n}' \
   results/raw/windows/official-windows-20260628T102608Z.csv \
