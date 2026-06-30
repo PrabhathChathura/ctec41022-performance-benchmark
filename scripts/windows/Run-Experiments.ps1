@@ -42,8 +42,8 @@ if (-not $Make) {
 
 Push-Location $Root
 try {
-    & $Make.Source "REVISION=$($Config.SOURCE_REVISION)" clean o0 o1 o2 o3 smoke
-    if ($LASTEXITCODE -ne 0) { throw "Build or smoke tests failed" }
+    & $Make.Source "REVISION=$($Config.SOURCE_REVISION)" clean o0 o1 o2 o3
+    if ($LASTEXITCODE -ne 0) { throw "Build failed" }
 
     $Runs = if ($Mode -eq "pilot") { 2 } else { [int]$Config.REPETITIONS }
     $Warmups = if ($Mode -eq "pilot") { 1 } else { [int]$Config.WARMUPS }

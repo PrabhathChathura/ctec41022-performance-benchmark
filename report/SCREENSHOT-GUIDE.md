@@ -121,28 +121,11 @@ printf '%s\n' 'Optimized D1 read misses: 81,969 (about 92.3% fewer)'
 
 Replace **SCREENSHOT 09**.
 
-## 10 – Final analysis
-
-```bash
-cd "/home/prabhath/works/ctec41022-performance-benchmark"
-printf 'Combined raw rows: '
-awk 'FNR>1 {n++} END {print n}' \
-  results/raw/windows/official-windows-20260628T102608Z.csv \
-  results/raw/wsl2/official-wsl2-20260628T100303Z.csv \
-  results/raw/docker/official-docker-20260628T141932Z.csv
-printf 'Summary configurations: '
-awk 'END {print NR-1}' results/processed/official-combined/summary.csv
-printf '%s\n' 'Generated charts:'
-ls -1 report/figures/*comparison* report/figures/*speedups*
-```
-
-The expected counts are 780 raw rows and 78 summary configurations. Replace **SCREENSHOT 10**.
-
 ## Final Word steps
 
 1. Open `CTEC41022-Performance-Benchmark-Report.docx` in Microsoft Word.
 2. Fill in name, student ID, group, and submission date.
-3. For each numbered marker, delete the placeholder image and paste the matching screenshot.
+3. Replace Screenshots 01–09 and delete the unnecessary Screenshot 10 heading and placeholder.
 4. Keep each caption directly below its screenshot.
 5. Right-click the table of contents and choose **Update Field → Update entire table**.
 6. Read the report and change wording where needed so you can explain every section.

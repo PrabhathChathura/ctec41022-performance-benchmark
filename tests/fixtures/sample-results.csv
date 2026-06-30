@@ -1,8 +1,0 @@
-run_id,timestamp_utc,source_revision,environment,os,compiler,workload,implementation,optimization_level,threads,input_size,seed,repetition,wall_time_seconds,cpu_time_seconds,cpu_utilization_percent,bytes_processed,operation_count,throughput_mib_per_second,checksum,status
-test,2026-06-28T00:00:00Z,fixture,wsl2,linux,gcc-test,cpu,baseline,O0,1,1000,42,1,2.0,1.9,95.0,0,168,0.0,76127,ok
-test,2026-06-28T00:00:01Z,fixture,wsl2,linux,gcc-test,cpu,baseline,O0,1,1000,42,2,2.2,2.0,90.9,0,168,0.0,76127,ok
-test,2026-06-28T00:00:02Z,fixture,wsl2,linux,gcc-test,cpu,optimized,O0,1,1000,42,1,1.0,0.9,90.0,0,168,0.0,76127,ok
-test,2026-06-28T00:00:03Z,fixture,wsl2,linux,gcc-test,cpu,optimized,O0,1,1000,42,2,1.2,1.0,83.3,0,168,0.0,76127,ok
-test,2026-06-28T00:00:04Z,fixture,wsl2,linux,gcc-test,cpu,optimized,O3,1,1000,42,1,0.5,0.4,80.0,0,168,0.0,76127,ok
-test,2026-06-28T00:00:05Z,fixture,wsl2,linux,gcc-test,cpu,optimized,O3,1,1000,42,2,0.6,0.5,83.3,0,168,0.0,76127,ok
-

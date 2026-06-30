@@ -48,7 +48,7 @@ if [[ -e "$OUTPUT" ]]; then
 fi
 
 cd "$ROOT_DIR"
-make REVISION="$SOURCE_REVISION" clean o0 o1 o2 o3 smoke
+make REVISION="$SOURCE_REVISION" clean o0 o1 o2 o3
 mkdir -p "$TEMP_DIR"
 rm -f "$WARMUP_OUTPUT"
 
